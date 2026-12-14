@@ -1,0 +1,27 @@
+# Changelog
+
+Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões [SemVer](https://semver.org/lang/pt-BR/).
+
+## [0.2.0] - 2026-12-13
+
+### Adicionado
+
+- Orçamentos: peças e serviços do cadastro ou avulsos, desconto por item e geral, validade, PDF e mensagem pronta para WhatsApp.
+- Aprovação por item: os itens aprovados viram uma OS na hora; os recusados ficam registrados.
+- Ordens de serviço: quadro da oficina (arrastar entre etapas) e lista, entrada do veículo (km, combustível, checklist, avarias, previsão, responsável), diagnóstico do mecânico, itens extras aguardando o cliente, entrega e cancelamento.
+- Baixa de estoque automática pelas OS (ao aplicar ou ao entregar), com devolução ao cancelar ou remover.
+- Histórico de atendimentos na ficha do cliente e indicadores de atendimento no Painel.
+- Migration 0002 (reexecutável) e 28 novos testes de banco.
+
+## [0.1.0] - 2026-12-13
+
+### Adicionado
+
+- Primeira versão do NexGarage, criada a partir da base do NexLab com identidade própria (azul-petróleo e laranja, logo com porca sextavada).
+- Schema `nexgarage` no projeto Supabase do NexLab: oficinas, preferências, perfis com 4 papéis, clientes, veículos, produtos, serviços, colaboradores (com dados privados), fornecedores e movimentos de estoque. RLS por oficina e por papel, FKs compostas entre oficinas.
+- Cadastros com busca (inclusive por placa), filtro de inativos, exclusão segura e modo demonstração.
+- Estoque por movimentos: entrada, saída, contagem física, histórico e alerta de estoque mínimo.
+- Preferências da oficina, Meu Perfil, usuários (convite ou vínculo de quem já usa o NexLab), Termos com LGPD para oficinas.
+- Painel com indicadores dos cadastros.
+- Edge Functions `nexgarage-invite-user` e `nexgarage-provision-client`.
+- Testes de banco rodando junto com a suíte do NexLab.

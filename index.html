@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self'; connect-src 'self' data: https://*.supabase.co wss://*.supabase.co https://viacep.com.br; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="NexGarage — gestão completa da oficina mecânica: orçamentos, ordens de serviço, estoque e financeiro." />
+    <title>NexGarage · Gestão da oficina</title>
+
+    <!-- PWA: ícone e comportamento de app instalado no iOS/Safari, que não
+    lê o manifest.webmanifest (injetado automaticamente pelo
+    vite-plugin-pwa no build) tão bem quanto Android/Chrome — precisa
+    dessas tags à parte pra "Adicionar à Tela de Início" funcionar direito. -->
+    <meta name="theme-color" content="#1f4f69" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NexGarage" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon-180x180.png" />
+    <script src="%BASE_URL%chunk-recovery.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/*
+ * Inter Variable, auto-hospedada (subsets latin + latin-ext, cobre PT-BR).
+ * Arquivos copiados de node_modules/@fontsource-variable/inter/files para
+ * src/assets/fonts — referenciados como módulo (não via public/) para o
+ * bundler resolver o caminho corretamente em qualquer subpath de deploy
+ * (base relativa "./", ver vite.config.ts).
+ */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+/*
+ * Tokens de identidade visual do NexGarage.
+ * Fonte da verdade em prosa: docs/design-system.md — qualquer mudança de cor
+ * deve ser refletida nos dois lugares.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Primária — brand (azul-petróleo/grafite: confiança, oficina organizada) */
+  --color-brand-50: #eef4f7;
+  --color-brand-100: #d6e4eb;
+  --color-brand-200: #adc8d6;
+  --color-brand-300: #7fa6bb;
+  --color-brand-400: #52829d;
+  --color-brand-500: #2f6582;
+  --color-brand-600: #1f4f69;
+  --color-brand-700: #183f54;
+  --color-brand-800: #133243;
+  --color-brand-900: #0d2230;
+
+  /* Neutro proprietário do wordmark e de títulos institucionais (grafite) */
+  --color-ink: #141b24;
+  --color-mist: #f4f6f8;
+
+  /* Acento — laranja (energia, ação principal). Texto sobre ele: ink, nunca branco. */
+  --color-accent-50: #fff4ed;
+  --color-accent-100: #ffe3d1;
+  --color-accent-400: #ff8a47;
+  --color-accent-500: #f26a1b;
+  --color-accent-600: #d4560b;
+  /* Semânticas de status */
+  --color-success-100: #dcf5e9;
+  --color-success-500: #1e9e6b;
+  --color-success-700: #146b49;
+
+  --color-warning-100: #fcf0ce;
+  --color-warning-500: #e0a317;
+  --color-warning-700: #8a6710;
+
+  --color-danger-100: #fbe1e1;
+  --color-danger-500: #d64545;
+  --color-danger-700: #9c2f2f;
+
+  --color-info-100: #dceaf7;
+  --color-info-500: #3b82c4;
+  --color-info-700: #285e8f;
+}
+
+body {
+  @apply bg-mist text-slate-800 antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Densidade global do produto. Equivale ao zoom de 80% que era necessário
+ * aplicar manualmente, mas mantém o app ocupando toda a largura e altura do
+ * aparelho. O zoom participa do layout (diferente de transform: scale), então
+ * tabelas e pontos de quebra participam do layout. Menus posicionados por
+ * coordenadas da viewport precisam da compensação abaixo.
+ */
+.app-screen {
+  height: 100dvh;
+}
+
+.app-min-screen {
+  min-height: 100dvh;
+}
+
+@supports (zoom: 0.8) {
+  html {
+    zoom: 0.8;
+  }
+
+  .app-screen {
+    height: 125dvh;
+  }
+
+  .app-min-screen {
+    min-height: 125dvh;
+  }
+
+  /* Radix/Floating UI calcula a posição e a largura em pixels da viewport.
+   * Neutraliza o zoom herdado somente no wrapper portaled para não aplicar
+   * 80% novamente às coordenadas e à largura do campo de origem. */
+  [data-radix-popper-content-wrapper] {
+    zoom: 1.25;
+  }
+}
+
+::selection {
+  background: #adc8d6;
+  color: #0d2230;
+}
+
+.auth-brand-panel {
+  background-color: #0d2230;
+  background-image:
+    radial-gradient(circle at 78% 12%, rgb(127 166 187 / 14%), transparent 26%),
+    radial-gradient(circle at 12% 78%, rgb(242 106 27 / 10%), transparent 24%);
+}
+
+.auth-brand-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%237FA6BB' stroke-width='2'%3E%3Cpath d='M40 18l19 11v22L40 62 21 51V29z'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Cpath d='M182 136l19 11v22l-19 11-19-11v-22z'/%3E%3Ccircle cx='182' cy='158' r='8'/%3E%3C/g%3E%3Cpath d='M110 96h46M110 108h30' fill='none' stroke='%23FF8A47' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.brand-scrollbar {
+  scrollbar-width: none;
+}
+
+.brand-scrollbar::-webkit-scrollbar {
+  display: none;
+}

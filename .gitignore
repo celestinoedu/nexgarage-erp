@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# NUNCA versionar: senha do banco, service_role key, anon key etc.
+# Repositório é público — isso teria que ser rotacionado imediatamente se vazasse.
+Supabase Credentials/
+*credentials*.txt
+
+# Scripts temporários de setup (podem conter a service_role key inline) — nunca versionar.
+.tmp-*
+
+# Estado local da Supabase CLI (referência do projeto, versões e caches).
+supabase/.temp/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Artefatos locais de validação visual e pacote compactado para entrega.
+.playwright-cli/
+output/
+NexGarage-Brand-Pack-*.zip
