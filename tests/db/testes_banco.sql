@@ -445,6 +445,57 @@ select teste_ng.ok('Vínculo: usuário do NexLab passa a ver a oficina B e conti
 reset role;
 
 -- ------------------------------------------------- storage
+select teste_ng.como('1a000000-0000-4000-8000-0000000000a1');
+set role authenticated;
+insert into nexgarage.ordens_servico (id, cliente_id) values
+  ('05000000-0000-4000-8000-0000000000a9', 'c2000000-0000-4000-8000-0000000000a1');
+insert into nexgarage.itens (id, ordem_servico_id, tipo, produto_id, descricao, quantidade, valor_unitario, aprovado)
+values ('1e000000-0000-4000-8000-0000000000a9', '05000000-0000-4000-8000-0000000000a9',
+        'produto', 'd2000000-0000-4000-8000-0000000000a1', '', 2, 50, true);
+select estoque_atual as saldo_antes from nexgarage.produtos where id = 'd2000000-0000-4000-8000-0000000000a1' \gset
+select nexgarage.baixar_estoque_os('05000000-0000-4000-8000-0000000000a9');
+select nexgarage.baixar_estoque_os('05000000-0000-4000-8000-0000000000a9');
+select teste_ng.ok('Baixa manual antecipada e reenvio único',
+  (select estoque_atual from nexgarage.produtos where id = 'd2000000-0000-4000-8000-0000000000a1') = :'saldo_antes'::numeric - 2
+  and (select count(*) from nexgarage.estoque_movimentos where origem_id = '05000000-0000-4000-8000-0000000000a9') = 1);
+select nexgarage.mudar_status_os('05000000-0000-4000-8000-0000000000a9', 'entregue');
+select teste_ng.ok('Entrega não repete a baixa manual',
+  (select count(*) from nexgarage.estoque_movimentos where origem_id = '05000000-0000-4000-8000-0000000000a9') = 1);
+select nexgarage.mudar_status_os('05000000-0000-4000-8000-0000000000a9', 'pronta');
+select teste_ng.ok('Conta a receber exige que o valor conferido ainda seja o total da OS',
+  teste_ng.erro($$select nexgarage.lancar_conta_os('05000000-0000-4000-8000-0000000000a9', current_date, 90)$$) like '%valor mudou%');
+select nexgarage.lancar_conta_os('05000000-0000-4000-8000-0000000000a9', current_date, 100) as conta_os \gset
+select teste_ng.ok('Conta a receber gera um único lançamento com o valor da OS',
+  (select valor from nexgarage.contas_receber where id = :'conta_os') = 100
+  and teste_ng.erro($$select nexgarage.lancar_conta_os('05000000-0000-4000-8000-0000000000a9', current_date, 100)$$) like '%já tem%');
+select teste_ng.ok('OS com cobrança ativa rejeita cancelamento e alteração de valor',
+  teste_ng.erro($$select nexgarage.mudar_status_os('05000000-0000-4000-8000-0000000000a9', 'cancelada')$$) like '%Estorne%'
+  and teste_ng.erro($$update nexgarage.itens set quantidade = 1 where id = '1e000000-0000-4000-8000-0000000000a9'$$) like '%Estorne%');
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000e1');
+set role authenticated;
+select teste_ng.ok('Mecânico não vê cobrança nem opera estoque ou cobrança',
+  (select count(*) from nexgarage.contas_receber) = 0
+  and teste_ng.erro($$select nexgarage.baixar_estoque_os('05000000-0000-4000-8000-0000000000a9')$$) like '%não permite%'
+  and teste_ng.erro($$select nexgarage.lancar_conta_os('05000000-0000-4000-8000-0000000000a9', current_date, 100)$$) like '%não permite%');
+reset role;
+select teste_ng.como('1b000000-0000-4000-8000-0000000000a1');
+set role authenticated;
+select teste_ng.ok('Outra oficina não vê nem opera os lançamentos',
+  (select count(*) from nexgarage.contas_receber) = 0
+  and teste_ng.erro($$select nexgarage.baixar_estoque_os('05000000-0000-4000-8000-0000000000a9')$$) like '%não encontrada%'
+  and teste_ng.erro(format($$select nexgarage.estornar_conta_os('05000000-0000-4000-8000-0000000000a9', %L)$$, :'conta_os')) like '%não encontrada%');
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000f1');
+set role authenticated;
+select nexgarage.estornar_conta_os('05000000-0000-4000-8000-0000000000a9', :'conta_os');
+select nexgarage.mudar_status_os('05000000-0000-4000-8000-0000000000a9', 'cancelada');
+select teste_ng.ok('Estorno preserva histórico e cancelamento devolve estoque',
+  (select estornado_em is not null from nexgarage.contas_receber where id = :'conta_os')
+  and (select estoque_atual from nexgarage.produtos where id = 'd2000000-0000-4000-8000-0000000000a1') = :'saldo_antes'::numeric);
+reset role;
+
+-- ------------------------------------------------- storage
 select teste_ng.ok('Storage: bucket próprio nexgarage-logos criado e público',
   (select public from storage.buckets where id = 'nexgarage-logos'));
 

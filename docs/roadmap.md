@@ -20,10 +20,11 @@
 
 Pendente da fase: fotos no checklist (precisa de bucket de fotos e política de retenção).
 
-## Fase 3 — Financeiro
+## Fase 3 — Financeiro (iniciada na v0.3.0)
 
+- Entregue: lançamento de uma conta a receber por OS, vencimento, consulta e estorno.
 - `formas_pagamento` (com taxa), `contas_financeiras`, `categorias_financeiras`
-- Contas a receber (parcelas, geradas pela OS) e a pagar
+- Parcelamento, baixa de recebimentos e contas a pagar
 - Comissões dos mecânicos; fluxo de caixa
 
 ## Fase 4 — Painel e relatórios

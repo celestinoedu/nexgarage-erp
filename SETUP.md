@@ -6,7 +6,7 @@ O NexGarage usa **o mesmo projeto Supabase do NexLab** (plano Pro), num schema p
 
 1. Supabase › SQL Editor › New query.
 2. Cole o conteúdo de `supabase/migrations/0001_base_cadastros.sql` e execute **uma vez** (não é reexecutável).
-3. Depois, `0002_orcamentos_os.sql` (pode ser executada de novo sem problema).
+3. Aplique `0002_orcamentos_os.sql` e depois `20261214114540_acoes_os.sql`. Aplique os arquivos na ordem e registre quais já foram executados.
 4. Confira: em Table Editor, troque o schema para `nexgarage` e veja as tabelas `empresas`, `clientes`, `veiculos`, `produtos`, `orcamentos`, `ordens_servico`...
 
 ## 2. Expor o schema na API
@@ -15,7 +15,7 @@ Project Settings › Data API › **Exposed schemas**: acrescente `nexgarage` (m
 
 ## 3. URLs de redirecionamento
 
-Authentication › URL Configuration › **Redirect URLs**: acrescente o endereço publicado do NexGarage, por exemplo `https://<usuario>.github.io/nexgarage/**`. **Não troque o Site URL** (ele continua sendo o do NexLab).
+Authentication › URL Configuration › **Redirect URLs**: acrescente `https://nexgarage.lotusnegocios.com/` e preserve as URLs já registradas dos outros sistemas.
 
 ## 4. Modelos de e-mail (compartilhados com o NexLab)
 
@@ -36,7 +36,7 @@ E-mails da Lotus saem sempre do remetente oficial da Lotus (`lotus@lotusnegocios
 ```bash
 supabase functions deploy nexgarage-invite-user
 supabase functions deploy nexgarage-provision-client --no-verify-jwt
-supabase secrets set NEXGARAGE_APP_URL="https://<usuario>.github.io/nexgarage/#"
+supabase secrets set NEXGARAGE_APP_URL="https://nexgarage.lotusnegocios.com/"
 supabase secrets set NEXGARAGE_PROVISION_SECRET="<segredo longo e aleatório>"
 ```
 
@@ -64,6 +64,7 @@ select u.id, e.id, 'Fulano', 'admin' from e, auth.users u where u.email = 'fulan
 1. Crie o repositório e envie o código.
 2. Settings › Secrets › Actions: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (as mesmas do NexLab).
 3. Settings › Pages › Source: GitHub Actions. O workflow `.github/workflows/deploy.yml` publica a cada push na `main`.
+4. Em Pages, configure `nexgarage.lotusnegocios.com` como domínio personalizado. Na zona `lotusnegocios.com`, o registro CNAME `nexgarage` aponta para `celestinoedu.github.io`. Ative **Enforce HTTPS** após a emissão do certificado.
 
 ## 8. Diagnóstico
 

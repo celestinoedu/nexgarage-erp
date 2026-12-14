@@ -41,9 +41,16 @@ function aplicar(arquivo) {
   }
 }
 
-function aplicarPasta(pasta, rotulo) {
+function aplicarPasta(pasta, rotulo, testarReexecucao = false) {
   const migrations = readdirSync(pasta).filter((f) => f.endsWith('.sql')).sort()
-  for (const m of migrations) aplicar(join(pasta, m))
+  for (const m of migrations) {
+    const arquivo = join(pasta, m)
+    aplicar(arquivo)
+    if (testarReexecucao && /Reexecutável: sim/.test(readFileSync(arquivo, 'utf8'))) {
+      aplicar(arquivo)
+      console.log(`${rotulo}: reaplicada sem erro: ${m}`)
+    }
+  }
   console.log(`${rotulo}: ${migrations.length} migrations aplicadas (${migrations[0]} … ${migrations.at(-1)})`)
 }
 
@@ -62,16 +69,7 @@ aplicar(join(aqui, 'supabase_shim.sql'))
 const comNexlab = existsSync(join(nexlab, 'supabase', 'migrations'))
 if (comNexlab) aplicarPasta(join(nexlab, 'supabase', 'migrations'), 'NexLab')
 else console.log(`NexLab não encontrado em ${nexlab} — testando só o NexGarage.`)
-aplicarPasta(join(raiz, 'supabase', 'migrations'), 'NexGarage')
-
-// Migrations que se declaram reexecutáveis rodam de novo: o usuário aplica
-// pelo SQL Editor e pode executar o mesmo arquivo duas vezes.
-const pastaNg = join(raiz, 'supabase', 'migrations')
-const reexecutaveis = readdirSync(pastaNg)
-  .filter((f) => f.endsWith('.sql') && /Reexecutável: sim/.test(readFileSync(join(pastaNg, f), 'utf8')))
-  .sort()
-for (const m of reexecutaveis) aplicar(join(pastaNg, m))
-if (reexecutaveis.length) console.log(`NexGarage: reaplicadas sem erro (reexecutáveis): ${reexecutaveis.join(', ')}`)
+aplicarPasta(join(raiz, 'supabase', 'migrations'), 'NexGarage', true)
 
 let falhas = rodarSuite(join(aqui, 'testes_banco.sql'), 'Testes do NexGarage')
 const testesNexlab = join(nexlab, 'tests', 'db', 'testes_banco.sql')

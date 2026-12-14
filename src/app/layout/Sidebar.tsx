@@ -5,9 +5,11 @@ import { APP_VERSION, APP_ATUALIZADO_EM } from '@/lib/appInfo'
 import { Logo } from '@/components/shared/Logo'
 import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
 import { NAVEGACAO } from '@/app/navegacao'
+import { usePermissoes } from '@/hooks/usePermissoes'
 
 export function Sidebar() {
   const { data: empresa } = useEmpresaConfig()
+  const { podeGerirRecebiveis } = usePermissoes()
 
   return (
     <aside className="relative hidden w-64 shrink-0 flex-col overflow-hidden bg-brand-900 text-white md:flex">
@@ -21,7 +23,7 @@ export function Sidebar() {
             {grupo.titulo && (
               <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-200/45">{grupo.titulo}</p>
             )}
-            {grupo.itens.map((item) => (
+            {grupo.itens.filter((item) => item.to !== '/contas-receber' || podeGerirRecebiveis).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

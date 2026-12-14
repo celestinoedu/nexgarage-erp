@@ -22,6 +22,8 @@ const RELACOES =
   'cliente:clientes(id, nome, telefone, whatsapp, email, documento), ' +
   'veiculo:veiculos(id, placa, marca, modelo, versao, ano_fabricacao, ano_modelo, cor, km_atual)'
 
+const RELACOES_OS = `${RELACOES}, baixas:itens(quantidade_baixada), contas:contas_receber(id)`
+
 export const CHAVE_ATENDIMENTO = ['atendimento'] as const
 
 const ERRO_DEMO = 'Na demonstração, orçamentos e OS são só para consulta.'
@@ -81,7 +83,10 @@ export function useOrdensServico() {
     queryKey: [...CHAVE_ATENDIMENTO, 'ordens'],
     queryFn: () =>
       buscarTodos<OrdemServicoComRelacoes>((de, ate) =>
-        supabase.from('ordens_servico').select(`*, ${RELACOES}`).order('numero', { ascending: false }).range(de, ate) as unknown as PromiseLike<{
+        supabase.from('ordens_servico').select(`*, ${RELACOES_OS}`)
+          .gt('baixas.quantidade_baixada', 0).is('contas.estornado_em', null)
+          .limit(1, { referencedTable: 'baixas' })
+          .order('numero', { ascending: false }).range(de, ate) as unknown as PromiseLike<{
           data: OrdemServicoComRelacoes[] | null
           error: { message: string } | null
         }>,
@@ -93,11 +98,40 @@ export function useOrdemServico(id: string | undefined) {
   return useQuery({
     queryKey: [...CHAVE_ATENDIMENTO, 'os', id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('ordens_servico').select(`*, ${RELACOES}`).eq('id', id!).maybeSingle()
+      const { data, error } = await supabase.from('ordens_servico').select(`*, ${RELACOES_OS}`)
+        .gt('baixas.quantidade_baixada', 0).is('contas.estornado_em', null)
+        .limit(1, { referencedTable: 'baixas' }).eq('id', id!).maybeSingle()
       if (error) throw error
       return data as OrdemServicoComRelacoes | null
     },
     enabled: Boolean(id),
+  })
+}
+
+type AcaoOperacionalOS =
+  | { tipo: 'estoque'; id: string }
+  | { tipo: 'receber'; id: string; vencimento: string; valor: number }
+  | { tipo: 'estornar'; id: string; contaId: string }
+
+export function useAcaoOperacionalOS() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (acao: AcaoOperacionalOS) => {
+      bloquearDemo(queryClient)
+      if (acao.tipo === 'estoque') {
+        const { error } = await supabase.rpc('baixar_estoque_os', { p_os_id: acao.id })
+        verificar(error)
+      } else if (acao.tipo === 'receber') {
+        const { error } = await supabase.rpc('lancar_conta_os', {
+          p_os_id: acao.id, p_vencimento: acao.vencimento, p_valor: acao.valor,
+        })
+        verificar(error)
+      } else {
+        const { error } = await supabase.rpc('estornar_conta_os', { p_os_id: acao.id, p_conta_id: acao.contaId })
+        verificar(error)
+      }
+    },
+    onSettled: () => invalidarTudo(queryClient),
   })
 }
 

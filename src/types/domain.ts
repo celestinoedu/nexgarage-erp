@@ -411,7 +411,10 @@ export interface ComRelacoes {
 }
 
 export type OrcamentoComRelacoes = Orcamento & ComRelacoes
-export type OrdemServicoComRelacoes = OrdemServico & ComRelacoes
+export type OrdemServicoComRelacoes = OrdemServico & ComRelacoes & {
+  baixas?: { quantidade_baixada: number }[]
+  contas?: { id: string }[]
+}
 
 /** "0042": número do documento com 4 dígitos. */
 export function numeroDocumento(numero: number | null | undefined): string {

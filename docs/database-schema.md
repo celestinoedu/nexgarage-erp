@@ -45,6 +45,12 @@ Regras no banco:
 
 `produtos.estoque_atual` só muda por `estoque_movimentos` (`estoque_inicial`, `entrada`, `saida`, `ajuste`, `devolucao`). Um trigger no movimento atualiza o saldo; editar o saldo direto no produto é ignorado. Movimentos não podem ser editados nem apagados.
 
+## Ações na lista de OS
+
+- `baixar_estoque_os` reutiliza os movimentos da OS. A baixa manual antecipa a saída das peças aprovadas com controle de estoque. Repetir a operação ou entregar o veículo mantém a saída já registrada. Cancelar a OS devolve as peças.
+- `contas_receber` registra um lançamento em aberto por OS, com cliente, valor e vencimento. A oficina e o papel de administrador ou financeiro limitam a leitura. As funções `lancar_conta_os` e `estornar_conta_os` conferem as mesmas permissões antes de gravar.
+- O estorno preserva a conta no histórico. Antes de cancelar a OS ou alterar o cliente ou o valor total, estorne a cobrança em aberto.
+
 ## Papéis e RLS
 
 | | admin | consultor | mecânico | financeiro |
