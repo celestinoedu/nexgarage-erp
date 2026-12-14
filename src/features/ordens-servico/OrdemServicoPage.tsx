@@ -45,6 +45,7 @@ import { useItens, useMutacoesOS, useOrdemServico } from '@/features/atendimento
 import { ItensEditor } from '@/features/atendimento/components/ItensEditor'
 import { CartaoClienteVeiculo, ResumoValores, StatusOSBadge } from '@/features/atendimento/components/Blocos'
 import { EntradaAutoSalva, TextoAutoSalvo, paraDataHoraLocal } from '@/features/atendimento/components/CamposAutoSalvos'
+import { AcoesOS, MarcadoresOS } from './AcoesOS'
 
 export function OrdemServicoPage() {
   const { id } = useParams()
@@ -120,6 +121,7 @@ export function OrdemServicoPage() {
             Entrada em {format(parseISO(os.data_entrada), "dd/MM/yyyy 'às' HH:mm")}
             {os.data_entrega && ` · entregue em ${format(parseISO(os.data_entrega), "dd/MM/yyyy 'às' HH:mm")}`}
           </p>
+          <MarcadoresOS ordem={os} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" onClick={() => void baixarPdf()} disabled={gerandoPdf}>
@@ -155,6 +157,7 @@ export function OrdemServicoPage() {
               <Trash2 size={16} />
             </Button>
           )}
+          <AcoesOS ordem={os} />
         </div>
       </div>
 

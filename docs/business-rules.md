@@ -54,6 +54,12 @@
 - Cancelar a OS, reabrir uma OS entregue (modo "ao entregar"), remover a peça ou reduzir a quantidade devolve ao estoque. Cada saída e devolução é um movimento ligado à OS.
 - Com "estoque negativo" desligado, a peça acima do saldo é recusada no momento da baixa.
 - Peça avulsa (fora do cadastro) não mexe no estoque.
+- O menu da OS permite antecipar a baixa de peças aprovadas que têm controle de estoque. A baixa automática continua usando os mesmos movimentos.
+
+## Contas a receber de OS
+
+- Administrador e financeiro podem lançar o valor total aprovado com um vencimento. A OS precisa ter valor positivo e nenhum item aguardando aprovação.
+- Cada OS tem uma cobrança em aberto por vez. Para cancelar a ordem, trocar o cliente ou mudar o valor, estorne a conta pelo menu da OS. O estorno aparece no histórico financeiro.
 
 ## Decisões já tomadas (Fase 3 em diante)
 

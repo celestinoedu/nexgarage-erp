@@ -2,6 +2,11 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-14
+
+- A lista de Ordens de Serviço abre após o login. O menu de cada OS permite abrir a ordem, mudar a situação, baixar peças e lançar ou estornar a conta a receber.
+- Contas a receber por OS, com vencimento, valor conferido e histórico de estorno para administrador e financeiro.
+
 ## [0.2.0] - 2026-12-13
 
 ### Adicionado

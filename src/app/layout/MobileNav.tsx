@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { ITENS_NAVEGACAO } from '@/app/navegacao'
+import { usePermissoes } from '@/hooks/usePermissoes'
 
 /**
  * Navegação para telas pequenas (celular/tablet no box da oficina): as
@@ -8,9 +9,10 @@ import { ITENS_NAVEGACAO } from '@/app/navegacao'
  * fora no celular para a faixa não ficar longa demais.
  */
 export function MobileNav() {
+  const { podeGerirRecebiveis } = usePermissoes()
   return (
     <nav className="brand-scrollbar flex gap-1 overflow-x-auto border-b border-slate-200/80 bg-white px-2 py-2 md:hidden" aria-label="Menu principal">
-      {ITENS_NAVEGACAO.filter((item) => !item.emBreve).map((item) => (
+      {ITENS_NAVEGACAO.filter((item) => !item.emBreve && (item.to !== '/contas-receber' || podeGerirRecebiveis)).map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

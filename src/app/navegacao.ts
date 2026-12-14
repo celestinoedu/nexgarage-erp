@@ -38,13 +38,10 @@ export interface GrupoNavegacao {
  */
 export const NAVEGACAO: GrupoNavegacao[] = [
   {
-    itens: [{ to: '/', label: 'Painel', curto: 'Painel', icon: LayoutDashboard, end: true }],
-  },
-  {
     titulo: 'Atendimento',
     itens: [
-      { to: '/orcamentos', label: 'Orçamentos', curto: 'Orçamentos', icon: FileText },
       { to: '/ordens-servico', label: 'Ordens de Serviço', curto: 'OS', icon: ClipboardList },
+      { to: '/orcamentos', label: 'Orçamentos', curto: 'Orçamentos', icon: FileText },
     ],
   },
   {
@@ -61,13 +58,14 @@ export const NAVEGACAO: GrupoNavegacao[] = [
   {
     titulo: 'Financeiro',
     itens: [
-      { to: '/contas-receber', label: 'Contas a receber', curto: 'Receber', icon: Wallet, emBreve: true },
+      { to: '/contas-receber', label: 'Contas a receber', curto: 'Receber', icon: Wallet },
       { to: '/contas-pagar', label: 'Contas a pagar', curto: 'Pagar', icon: Receipt, emBreve: true },
     ],
   },
   {
     titulo: 'Gestão',
     itens: [
+      { to: '/painel', label: 'Painel', curto: 'Painel', icon: LayoutDashboard },
       { to: '/relatorios', label: 'Relatórios', curto: 'Relatórios', icon: BarChart3, emBreve: true },
       { to: '/configuracoes', label: 'Configurações', curto: 'Ajustes', icon: Settings },
     ],

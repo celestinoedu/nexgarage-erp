@@ -26,6 +26,7 @@ const OrcamentosPage = lazyPage(() => import('@/features/orcamentos/OrcamentosPa
 const OrcamentoPage = lazyPage(() => import('@/features/orcamentos/OrcamentoPage'), 'OrcamentoPage')
 const OrdensServicoPage = lazyPage(() => import('@/features/ordens-servico/OrdensServicoPage'), 'OrdensServicoPage')
 const OrdemServicoPage = lazyPage(() => import('@/features/ordens-servico/OrdemServicoPage'), 'OrdemServicoPage')
+const ContasReceberPage = lazyPage(() => import('@/features/financeiro/ContasReceberPage'), 'ContasReceberPage')
 const ConfiguracoesPage = lazyPage(() => import('@/features/configuracoes/ConfiguracoesPage'), 'ConfiguracoesPage')
 const PreferenciasPage = lazyPage(() => import('@/features/configuracoes/PreferenciasPage'), 'PreferenciasPage')
 const UsuariosPage = lazyPage(() => import('@/features/configuracoes/UsuariosPage'), 'UsuariosPage')
@@ -54,7 +55,8 @@ export function AppRoutes() {
             <Route path="/primeiros-passos" element={<OnboardingPage />} />
             <Route element={<OnboardingGate />}>
               <Route element={<AppShell />}>
-                <Route path="/" element={<DashboardPage />} />
+                <Route path="/" element={<Navigate to="/ordens-servico" replace />} />
+                <Route path="/painel" element={<DashboardPage />} />
 
                 <Route path="/clientes" element={<ClientesPage />} />
                 <Route path="/clientes/:id" element={<ClienteDetalhePage />} />
@@ -70,10 +72,7 @@ export function AppRoutes() {
                 <Route path="/ordens-servico/:id" element={<OrdemServicoPage />} />
 
                 {/* Próximas fases (docs/roadmap.md) — o menu já mostra o caminho completo da oficina. */}
-                <Route
-                  path="/contas-receber"
-                  element={<EmConstrucao titulo="Contas a receber" descricao="Recebimentos das OS com parcelas, formas de pagamento e taxas da maquininha. Chega na Fase 3." />}
-                />
+                <Route path="/contas-receber" element={<ContasReceberPage />} />
                 <Route
                   path="/contas-pagar"
                   element={<EmConstrucao titulo="Contas a pagar" descricao="Fornecedores, despesas fixas e comissões dos mecânicos, com vencimentos e baixa. Chega na Fase 3." />}

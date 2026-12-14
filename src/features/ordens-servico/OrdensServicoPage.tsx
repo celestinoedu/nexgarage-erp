@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 import {
   DndContext,
@@ -33,6 +33,7 @@ import {
 import { useMutacoesOS, useOrdensServico } from '@/features/atendimento/hooks'
 import { StatusOSBadge } from '@/features/atendimento/components/Blocos'
 import { NovoAtendimentoDialog } from '@/features/atendimento/components/NovoAtendimentoDialog'
+import { AcoesOS, MarcadoresOS } from './AcoesOS'
 
 type Visao = 'quadro' | 'lista'
 type FiltroLista = 'andamento' | 'entregue' | 'cancelada' | 'todas'
@@ -54,7 +55,7 @@ export function OrdensServicoPage() {
   const [visao, setVisao] = React.useState<Visao>(() => {
     const salva = localStorage.getItem(CHAVE_VISAO)
     if (salva === 'quadro' || salva === 'lista') return salva
-    return window.matchMedia?.('(min-width: 1024px)').matches ? 'quadro' : 'lista'
+    return 'lista'
   })
 
   function trocarVisao(v: Visao) {
@@ -281,7 +282,6 @@ function Lista({
   filtro: FiltroLista
   setFiltro: (f: FiltroLista) => void
 }) {
-  const navigate = useNavigate()
   const lista = ordens.filter((o) =>
     filtro === 'todas' ? true : filtro === 'andamento' ? !STATUS_OS_ENCERRADOS.includes(o.status) : o.status === filtro,
   )
@@ -294,6 +294,7 @@ function Lista({
             key={f.valor}
             type="button"
             onClick={() => setFiltro(f.valor)}
+            aria-pressed={filtro === f.valor}
             className={cn(
               'rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
               filtro === f.valor ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
@@ -318,11 +319,16 @@ function Lista({
                 { titulo: 'Previsão' },
                 { titulo: 'Total', className: 'text-right' },
                 { titulo: 'Situação' },
+                { titulo: 'Ações', className: 'text-right' },
               ]}
             >
               {lista.map((o) => (
-                <tr key={o.id} className={cn(CLASSE_LINHA, 'cursor-pointer')} onClick={() => navigate(`/ordens-servico/${o.id}`)}>
-                  <td className="px-4 py-3 font-mono text-slate-600">{numeroDocumento(o.numero)}</td>
+                <tr key={o.id} className={CLASSE_LINHA}>
+                  <td className="px-4 py-3 font-mono">
+                    <Link to={`/ordens-servico/${o.id}`} className="whitespace-nowrap font-semibold text-brand-700 hover:underline">
+                      OS {numeroDocumento(o.numero)}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3 font-medium text-slate-800">{o.cliente?.nome ?? '—'}</td>
                   <td className="px-4 py-3 text-slate-600">
                     {o.veiculo ? (
@@ -341,20 +347,18 @@ function Lista({
                   <td className="px-4 py-3 text-right font-semibold text-slate-800">{formatarMoeda(o.total)}</td>
                   <td className="px-4 py-3">
                     <StatusOSBadge status={o.status} />
+                    <MarcadoresOS ordem={o} />
                   </td>
+                  <td className="px-2 text-right"><AcoesOS ordem={o} naLista /></td>
                 </tr>
               ))}
             </TabelaCard>
           </div>
           <ul className="flex flex-col gap-2 md:hidden">
             {lista.map((o) => (
-              <li key={o.id}>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/ordens-servico/${o.id}`)}
-                  className="flex w-full flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-left"
-                >
-                  <div className="flex items-center justify-between gap-2">
+              <li key={o.id} className="flex items-start gap-1 rounded-2xl border border-slate-200 bg-white px-3 py-2">
+                <Link to={`/ordens-servico/${o.id}`} className="flex min-w-0 flex-1 flex-col gap-1 p-1 text-left">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-brand-700">OS {numeroDocumento(o.numero)}</span>
                     <StatusOSBadge status={o.status} />
                   </div>
@@ -366,7 +370,9 @@ function Lista({
                     <span className="text-sm font-semibold text-brand-700">{formatarMoeda(o.total)}</span>
                     {o.total_pendente > 0 && <span className="text-xs font-medium text-warning-700">Item aguardando cliente</span>}
                   </div>
-                </button>
+                  <MarcadoresOS ordem={o} />
+                </Link>
+                <AcoesOS ordem={o} naLista />
               </li>
             ))}
           </ul>

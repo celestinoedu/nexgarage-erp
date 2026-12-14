@@ -14,6 +14,7 @@ export function usePermissoes() {
     podeCadastrar: podeCadastrar(role),
     /** Colaboradores: cadastro e exclusão. */
     podeGerirEquipe: role === 'admin',
+    podeGerirRecebiveis: role === 'admin' || role === 'financeiro',
     /** CPF, salário, comissão e dados bancários dos colaboradores. */
     podeVerDadosPrivados: role === 'admin' || role === 'financeiro',
     /** Custo e margem de produtos (o mecânico não precisa ver). */
