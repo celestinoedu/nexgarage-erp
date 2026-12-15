@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { FotoModeloVeiculo } from '@/features/veiculos/components/FotoModeloVeiculo'
 import { formatarMoeda, formatarTelefone, lerNumero, linkWhatsapp, numeroParaCampo } from '@/lib/formatos'
 import { cn } from '@/lib/utils'
 import {
@@ -48,7 +49,7 @@ export function StatusOrcamentoBadge({ orcamento }: { orcamento: Pick<Orcamento,
 }
 
 /** Cliente e veículo do documento, com atalhos de contato. */
-export function CartaoClienteVeiculo({ doc, km }: { doc: ComRelacoes; km: number | null }) {
+export function CartaoClienteVeiculo({ doc, km, comFoto = false }: { doc: ComRelacoes; km: number | null; comFoto?: boolean }) {
   const contato = doc.cliente?.whatsapp || doc.cliente?.telefone
   const whatsapp = linkWhatsapp(doc.cliente?.whatsapp || doc.cliente?.telefone)
   return (
@@ -84,9 +85,13 @@ export function CartaoClienteVeiculo({ doc, km }: { doc: ComRelacoes; km: number
           </div>
         </div>
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
-            <Car size={18} />
-          </div>
+          {comFoto && doc.veiculo ? (
+            <FotoModeloVeiculo marca={doc.veiculo.marca} modelo={doc.veiculo.modelo} miniatura />
+          ) : (
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600">
+              <Car size={18} />
+            </div>
+          )}
           <div className="min-w-0">
             <p className="text-xs text-slate-400">Veículo</p>
             {doc.veiculo ? (

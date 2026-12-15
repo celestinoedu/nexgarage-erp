@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAcaoOperacionalOS, useMutacoesOS } from '@/features/atendimento/hooks'
 import { usePermissoes } from '@/hooks/usePermissoes'
 import { formatarMoeda } from '@/lib/formatos'
@@ -145,12 +146,39 @@ export function AcoesOS({ ordem, naLista = false }: { ordem: OrdemServicoComRela
   )
 }
 
-export function MarcadoresOS({ ordem }: { ordem: OrdemServicoComRelacoes }) {
-  if (!ordem.baixas?.length && !ordem.contas?.length) return null
+const MARCADORES = [
+  { campo: 'baixas', rotulo: 'Estoque baixado', Icone: PackageMinus },
+  { campo: 'contas', rotulo: 'Conta lançada', Icone: Wallet },
+] as const
+
+export function MarcadoresOS({ ordem, compacto = false }: { ordem: OrdemServicoComRelacoes; compacto?: boolean }) {
+  const visiveis = MARCADORES.filter(({ campo }) => ordem[campo]?.length)
+  if (!visiveis.length) return null
+
+  if (compacto) {
+    return (
+      <div className="flex items-center gap-0.5">
+        {visiveis.map(({ campo, rotulo, Icone }) => (
+          <Popover key={campo}>
+            <PopoverTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="relative z-10 size-8 rounded-lg text-brand-700 md:size-7" aria-label={rotulo} title={rotulo}>
+                <Icone aria-hidden="true" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" aria-label={rotulo} className="px-3 py-2 text-xs font-medium text-brand-700">
+              {rotulo}
+            </PopoverContent>
+          </Popover>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-medium text-brand-700">
-      {Boolean(ordem.baixas?.length) && <span className="inline-flex items-center gap-1"><PackageMinus size={13} />Estoque baixado</span>}
-      {Boolean(ordem.contas?.length) && <span className="inline-flex items-center gap-1"><Wallet size={13} />Conta lançada</span>}
+      {visiveis.map(({ campo, rotulo, Icone }) => (
+        <span key={campo} className="inline-flex items-center gap-1"><Icone aria-hidden="true" size={13} />{rotulo}</span>
+      ))}
     </div>
   )
 }

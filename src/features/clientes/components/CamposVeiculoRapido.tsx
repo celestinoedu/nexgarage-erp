@@ -85,7 +85,7 @@ export function CamposVeiculoRapido<T extends FieldValues & { veiculo: VeiculoRa
         <Input id="veiculo-marca" list="lista-marcas" {...campo('marca')} />
       </Campo>
       <Campo id="veiculo-modelo" rotulo="Modelo" erro={erros?.modelo?.message} className="col-span-2 sm:col-span-2">
-        <Input id="veiculo-modelo" placeholder="Ex.: Onix 1.0" {...campo('modelo')} />
+        <Input id="veiculo-modelo" placeholder="Ex.: Onix" {...campo('modelo')} />
       </Campo>
       <Campo id="veiculo-ano" rotulo="Ano" erro={erros?.ano_modelo?.message} className="col-span-1 sm:col-span-2">
         <Input id="veiculo-ano" inputMode="numeric" maxLength={4} {...campo('ano_modelo')} />

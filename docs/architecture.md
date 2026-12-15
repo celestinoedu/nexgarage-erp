@@ -44,6 +44,10 @@ Decisão do usuário (13/12/2026): schema próprio dentro do projeto do NexLab, 
 - `hooks/useCadastro.ts`: CRUD genérico para cadastros (lista em lotes de 1000, modo demo, erros traduzidos).
 - `lib/demoMode.ts`: na oficina de demonstração as gravações ficam só no cache.
 
+### Fotos de referência dos veículos
+
+O cadastro e a ficha da OS usam a mesma foto ilustrativa por marca e modelo. Alguns modelos têm miniaturas incluídas no site. Para outros, o navegador consulta a [API pública do Wikimedia Commons](https://www.mediawiki.org/wiki/API:Imageinfo) com a marca e o modelo. A consulta usa o cache do TanStack Query e exibe a autoria e a licença da imagem. A foto é opcional e o formulário pode ser salvo mesmo quando não houver uma imagem disponível.
+
 ## Testes
 
 `tests/db/rodar.mjs` cria um banco descartável, aplica o shim do Supabase (`auth`, `storage`, papéis), todas as migrations do NexLab e depois as do NexGarage, e roda as duas suítes. Isso garante que uma mudança num sistema não quebra o outro.

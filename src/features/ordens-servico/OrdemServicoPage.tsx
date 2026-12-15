@@ -200,7 +200,7 @@ export function OrdemServicoPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <CartaoClienteVeiculo doc={os} km={os.km_entrada} />
+          <CartaoClienteVeiculo doc={os} km={os.km_entrada} comFoto />
           <Card>
             <CardContent className="py-4">
               <ItensEditor modo="os" donoId={os.id} itens={itens} editavel={editavel} mostrarSituacao />
