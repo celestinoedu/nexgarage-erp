@@ -2,6 +2,11 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.1] - 2026-12-15
+
+- Na lista de Ordens de Serviço, a linha inteira abre a OS. Os indicadores de baixa e conta a receber ocupam apenas o espaço dos ícones e mostram a descrição ao passar o mouse ou tocar.
+- Foto ilustrativa do modelo no cadastro de veículo e como miniatura na ficha da OS, com créditos do Wikimedia Commons.
+
 ## [0.3.0] - 2026-12-14
 
 - A lista de Ordens de Serviço abre após o login. O menu de cada OS permite abrir a ordem, mudar a situação, baixar peças e lançar ou estornar a conta a receber.

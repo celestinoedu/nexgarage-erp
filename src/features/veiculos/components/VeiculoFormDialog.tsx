@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
@@ -13,6 +13,7 @@ import { Campo, SecaoFormulario, Selecao } from '@/components/shared/Pagina'
 import { lerNumero } from '@/lib/formatos'
 import { useClientes, useVeiculoMutacoes, type VeiculoInput } from '@/features/clientes/hooks'
 import { MARCAS_VEICULO, normalizarPlaca, placaValida } from '../veiculoUtils'
+import { FotoModeloVeiculo } from './FotoModeloVeiculo'
 import {
   COMBUSTIVEL_LABEL,
   TIPO_VEICULO_LABEL,
@@ -91,6 +92,7 @@ export function VeiculoFormDialog({ open, onOpenChange, veiculo, clienteId }: Ve
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: valoresIniciais(veiculo, clienteId) })
+  const [marca, modelo] = useWatch({ control, name: ['marca', 'modelo'] })
 
   React.useEffect(() => {
     if (open) reset(valoresIniciais(veiculo, clienteId))
@@ -223,6 +225,7 @@ export function VeiculoFormDialog({ open, onOpenChange, veiculo, clienteId }: Ve
                 <Input id="cor" {...register('cor')} />
               </Campo>
             </div>
+            {open && <FotoModeloVeiculo marca={marca} modelo={modelo} />}
           </SecaoFormulario>
 
           <SecaoFormulario titulo="Dados técnicos (opcional)">

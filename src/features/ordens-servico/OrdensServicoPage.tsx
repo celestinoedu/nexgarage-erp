@@ -323,9 +323,9 @@ function Lista({
               ]}
             >
               {lista.map((o) => (
-                <tr key={o.id} className={CLASSE_LINHA}>
+                <tr key={o.id} className={cn('relative', CLASSE_LINHA)}>
                   <td className="px-4 py-3 font-mono">
-                    <Link to={`/ordens-servico/${o.id}`} className="whitespace-nowrap font-semibold text-brand-700 hover:underline">
+                    <Link to={`/ordens-servico/${o.id}`} className="whitespace-nowrap font-semibold text-brand-700 hover:underline after:absolute after:inset-0 after:content-['']">
                       OS {numeroDocumento(o.numero)}
                     </Link>
                   </td>
@@ -347,17 +347,21 @@ function Lista({
                   <td className="px-4 py-3 text-right font-semibold text-slate-800">{formatarMoeda(o.total)}</td>
                   <td className="px-4 py-3">
                     <StatusOSBadge status={o.status} />
-                    <MarcadoresOS ordem={o} />
                   </td>
-                  <td className="px-2 text-right"><AcoesOS ordem={o} naLista /></td>
+                  <td className="px-2">
+                    <div className="flex items-center justify-end gap-1">
+                      <MarcadoresOS ordem={o} compacto />
+                      <div className="relative z-10"><AcoesOS ordem={o} naLista /></div>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </TabelaCard>
           </div>
           <ul className="flex flex-col gap-2 md:hidden">
             {lista.map((o) => (
-              <li key={o.id} className="flex items-start gap-1 rounded-2xl border border-slate-200 bg-white px-3 py-2">
-                <Link to={`/ordens-servico/${o.id}`} className="flex min-w-0 flex-1 flex-col gap-1 p-1 text-left">
+              <li key={o.id} className="relative flex items-start gap-1 rounded-2xl border border-slate-200 bg-white px-3 py-2">
+                <Link to={`/ordens-servico/${o.id}`} className="flex min-w-0 flex-1 flex-col gap-1 p-1 text-left after:absolute after:inset-0 after:content-['']">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-brand-700">OS {numeroDocumento(o.numero)}</span>
                     <StatusOSBadge status={o.status} />
@@ -370,9 +374,11 @@ function Lista({
                     <span className="text-sm font-semibold text-brand-700">{formatarMoeda(o.total)}</span>
                     {o.total_pendente > 0 && <span className="text-xs font-medium text-warning-700">Item aguardando cliente</span>}
                   </div>
-                  <MarcadoresOS ordem={o} />
                 </Link>
-                <AcoesOS ordem={o} naLista />
+                <div className="flex shrink-0 items-center gap-1">
+                  <MarcadoresOS ordem={o} compacto />
+                  <div className="relative z-10"><AcoesOS ordem={o} naLista /></div>
+                </div>
               </li>
             ))}
           </ul>

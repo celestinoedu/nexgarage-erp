@@ -12,6 +12,7 @@ import { Alternador, Campo, SecaoFormulario } from '@/components/shared/Pagina'
 import { CamposEndereco, enderecoParaBanco, enderecoParaForm } from '@/components/shared/CamposEndereco'
 import { cpfCnpjValido, formatarCpfCnpj, somenteDigitos } from '@/lib/documentoFiscal'
 import { formatarTelefone } from '@/lib/formatos'
+import { FotoModeloVeiculo } from '@/features/veiculos/components/FotoModeloVeiculo'
 import { useClienteMutacoes, useVeiculoMutacoes } from '../hooks'
 import { CamposVeiculoRapido, veiculoRapidoVazio, veiculoRapidoParaBanco, schemaVeiculoRapido } from './CamposVeiculoRapido'
 import type { Cliente, TipoPessoa } from '@/types/domain'
@@ -98,6 +99,7 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onCriado }: Cli
 
   const tipoPessoa = watch('tipo_pessoa')
   const juridica = tipoPessoa === 'juridica'
+  const [marcaVeiculo, modeloVeiculo] = watch(['veiculo.marca', 'veiculo.modelo'])
 
   async function onSubmit(v: FormValues) {
     const input = {
@@ -246,6 +248,9 @@ export function ClienteFormDialog({ open, onOpenChange, cliente, onCriado }: Cli
           {!editando && (
             <SecaoFormulario titulo="Veículo (opcional)">
               <CamposVeiculoRapido register={register} erros={errors.veiculo} />
+              {open && marcaVeiculo.trim() && modeloVeiculo.trim() && (
+                <FotoModeloVeiculo marca={marcaVeiculo} modelo={modeloVeiculo} />
+              )}
             </SecaoFormulario>
           )}
 
