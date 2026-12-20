@@ -62,7 +62,7 @@ export const NAVEGACAO: GrupoNavegacao[] = [
     itens: [
       { to: '/contas-receber', label: 'Contas a receber', curto: 'Receber', icon: Wallet, financeiro: true },
       { to: '/caixa', label: 'Caixa', curto: 'Caixa', icon: Banknote, financeiro: true },
-      { to: '/contas-pagar', label: 'Contas a pagar', curto: 'Pagar', icon: Receipt, emBreve: true },
+      { to: '/contas-pagar', label: 'Contas a pagar', curto: 'Pagar', icon: Receipt, financeiro: true },
     ],
   },
   {

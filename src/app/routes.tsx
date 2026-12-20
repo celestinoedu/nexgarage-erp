@@ -28,6 +28,7 @@ const OrdensServicoPage = lazyPage(() => import('@/features/ordens-servico/Orden
 const OrdemServicoPage = lazyPage(() => import('@/features/ordens-servico/OrdemServicoPage'), 'OrdemServicoPage')
 const ContasReceberPage = lazyPage(() => import('@/features/financeiro/ContasReceberPage'), 'ContasReceberPage')
 const CaixaPage = lazyPage(() => import('@/features/financeiro/CaixaPage'), 'CaixaPage')
+const ContasPagarPage = lazyPage(() => import('@/features/financeiro/ContasPagarPage'), 'ContasPagarPage')
 const ConfiguracoesPage = lazyPage(() => import('@/features/configuracoes/ConfiguracoesPage'), 'ConfiguracoesPage')
 const PreferenciasPage = lazyPage(() => import('@/features/configuracoes/PreferenciasPage'), 'PreferenciasPage')
 const UsuariosPage = lazyPage(() => import('@/features/configuracoes/UsuariosPage'), 'UsuariosPage')
@@ -75,11 +76,8 @@ export function AppRoutes() {
 
                 <Route path="/contas-receber" element={<ContasReceberPage />} />
                 <Route path="/caixa" element={<CaixaPage />} />
+                <Route path="/contas-pagar" element={<ContasPagarPage />} />
                 {/* Próximas fases (docs/roadmap.md) — o menu já mostra o caminho completo da oficina. */}
-                <Route
-                  path="/contas-pagar"
-                  element={<EmConstrucao titulo="Contas a pagar" descricao="Fornecedores, despesas fixas e comissões dos mecânicos, com vencimentos e baixa. Chega na Fase 3." />}
-                />
                 <Route
                   path="/relatorios"
                   element={<EmConstrucao titulo="Relatórios" descricao="Faturamento, ticket médio, produtividade e comissão por mecânico, aprovação de orçamentos, curva ABC de estoque e clientes para revisão. Chega na Fase 4." />}
