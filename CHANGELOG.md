@@ -2,6 +2,11 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-20
+
+- Contas a receber inclui os repasses líquidos previstos da Stone, com origem, parcela e data de repasse.
+- Caixa por oficina, com saldo inicial, entradas, saídas e histórico de movimentos.
+
 ## [0.4.0] - 2026-12-20
 
 - Uma conta pode acessar várias oficinas. O seletor no topo troca de unidade, e Configurações › Oficinas permite cadastrar uma filial.

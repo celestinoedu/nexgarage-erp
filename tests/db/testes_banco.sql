@@ -584,6 +584,52 @@ select teste_ng.ok('Multilojas: matriz continua ativa após revogação na filia
 reset role;
 select teste_ng.como(null);
 
+-- -------------------------------------------------- repasses da Stone e caixa
+insert into nexgarage.recebiveis_stone
+  (empresa_id, referencia, transacao, captura_em, vencimento, bandeira, parcela, total_parcelas, valor_bruto, valor_liquido)
+values ('a1111111-0000-4000-8000-000000000000', 'teste-parcela-stone', '1234', '2026-12-15 16:00',
+        '2027-01-15', 'Visa', 1, 2, 100, 97);
+
+select teste_ng.como('1a000000-0000-4000-8000-0000000000f1');
+set role authenticated;
+insert into nexgarage.caixa_movimentos (id, tipo, valor, descricao)
+values ('ca000000-0000-4000-8000-000000000001', 'saldo_inicial', 100, 'Saldo inicial'),
+       ('ca000000-0000-4000-8000-000000000002', 'entrada', 25, 'Entrada teste'),
+       ('ca000000-0000-4000-8000-000000000003', 'saida', 30, 'Saída teste');
+insert into nexgarage.caixa_movimentos (id, tipo, valor, descricao)
+values ('ca000000-0000-4000-8000-000000000002', 'entrada', 25, 'Entrada teste')
+on conflict (id) do nothing;
+
+select teste_ng.ok('Financeiro: caixa e Stone têm saldos independentes',
+  (select sum(case when tipo = 'saida' then -valor else valor end) from nexgarage.caixa_movimentos) = 95
+  and (select sum(valor_liquido) from nexgarage.recebiveis_stone) = 97
+  and (select count(*) from nexgarage.caixa_movimentos where created_by = auth.uid()
+       and data = (now() at time zone 'America/Sao_Paulo')::date) = 3);
+select teste_ng.ok('Financeiro: saldo inicial é único e lançamentos são preservados',
+  teste_ng.erro($$insert into nexgarage.caixa_movimentos (tipo, valor, descricao) values ('saldo_inicial', 10, 'Outro saldo')$$) like '%duplicate%'
+  and teste_ng.erro($$update nexgarage.caixa_movimentos set valor = 25$$) like '%permission denied%'
+  and teste_ng.erro($$delete from nexgarage.caixa_movimentos$$) like '%permission denied%'
+  and not has_table_privilege('authenticated', 'nexgarage.recebiveis_stone', 'insert'));
+
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000e1');
+set role authenticated;
+select teste_ng.ok('Mecânico não lê Stone nem lê ou registra movimentos de caixa',
+  not exists (select 1 from nexgarage.recebiveis_stone)
+  and not exists (select 1 from nexgarage.caixa_movimentos)
+  and teste_ng.erro($$insert into nexgarage.caixa_movimentos (tipo, valor, descricao) values ('entrada', 5, 'Teste')$$) like '%row-level security%');
+
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000a1');
+set role authenticated;
+select set_config('request.headers', '{"x-nexgarage-oficina":"afa11111-0000-4000-8000-000000000000"}', false);
+select teste_ng.ok('Filial não vê Stone nem caixa da matriz',
+  not exists (select 1 from nexgarage.recebiveis_stone)
+  and not exists (select 1 from nexgarage.caixa_movimentos));
+reset role;
+select set_config('request.headers', '{}', false);
+select teste_ng.como(null);
+
 \echo
 select case when ok then 'PASS' else 'FAIL' end || '  ' || nome || coalesce('  — ' || detalhe, '') from teste_ng.resultado order by n;
 select (select count(*) from teste_ng.resultado where ok) || '/' || count(*) || ' passaram' from teste_ng.resultado;

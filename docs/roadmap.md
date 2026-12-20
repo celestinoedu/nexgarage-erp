@@ -23,6 +23,7 @@ Pendente da fase: fotos no checklist (precisa de bucket de fotos e política de 
 ## Fase 3 — Financeiro (iniciada na v0.3.0)
 
 - Entregue: lançamento de uma conta a receber por OS, vencimento, consulta e estorno.
+- Entregue: repasses previstos da Stone no relatório e saldo de caixa com entradas e saídas por oficina.
 - `formas_pagamento` (com taxa), `contas_financeiras`, `categorias_financeiras`
 - Parcelamento, baixa de recebimentos e contas a pagar
 - Comissões dos mecânicos; fluxo de caixa

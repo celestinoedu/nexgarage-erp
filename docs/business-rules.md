@@ -67,6 +67,11 @@
 - Administrador e financeiro podem lançar o valor total aprovado com um vencimento. A OS precisa ter valor positivo e nenhum item aguardando aprovação.
 - Cada OS tem uma cobrança em aberto por vez. Para cancelar a ordem, trocar o cliente ou mudar o valor, estorne a conta pelo menu da OS. O estorno aparece no histórico financeiro.
 
+## Repasses Stone e caixa
+
+- O relatório de contas a receber inclui o valor líquido de cada parcela em aberto no extrato da Stone, pela data prevista de repasse. A importação é uma fotografia do extrato e não confirma depósitos.
+- O saldo de caixa soma o saldo inicial e as entradas, descontadas as saídas. Registre os valores efetivamente disponíveis no caixa. A agenda da Stone fica no relatório de contas a receber.
+
 ## Decisões já tomadas (Fase 3 em diante)
 
 - Contas a receber com parcelas; formas de pagamento configuráveis com taxa da maquininha.
