@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { oficinaSelecionada } from '@/lib/oficinaAtiva'
 import { isDemoAtivo, ERRO_INDISPONIVEL_DEMO } from '@/lib/demoMode'
 import type { RoleUsuario } from '@/types/domain'
 
@@ -33,7 +35,13 @@ export function useUsuarioMutations() {
   const convidarUsuario = useMutation({
     mutationFn: async (input: ConvidarUsuarioInput): Promise<{ vinculado: boolean }> => {
       if (isDemoAtivo(queryClient)) throw new Error(ERRO_INDISPONIVEL_DEMO)
-      const { data, error } = await supabase.functions.invoke('nexgarage-invite-user', { body: input })
+      const { data, error } = await supabase.functions.invoke('nexgarage-invite-user', {
+        body: { ...input, empresa_id: oficinaSelecionada ?? undefined },
+      })
+      if (error instanceof FunctionsHttpError) {
+        const resposta = await error.context.json().catch(() => null) as { error?: string } | null
+        if (resposta?.error) throw new Error(resposta.error)
+      }
       if (error) throw new Error(traduzErroConvite(error))
       if (data?.error) throw new Error(traduzErroConvite({ message: data.error }))
       return { vinculado: Boolean(data?.vinculado) }
@@ -46,7 +54,9 @@ export function useUsuarioMutations() {
   const atualizarUsuario = useMutation({
     mutationFn: async ({ id, input }: { id: string; input: AtualizarUsuarioInput }) => {
       if (isDemoAtivo(queryClient)) throw new Error(ERRO_INDISPONIVEL_DEMO)
-      const { error } = await supabase.from('profiles').update(input).eq('id', id)
+      const { error } = await supabase.rpc('editar_usuario_da_oficina', {
+        p_usuario: id, p_nome: input.nome, p_role: input.role, p_ativo: input.ativo,
+      })
       if (error) throw new Error(traduzErro())
     },
     onSuccess: () => {

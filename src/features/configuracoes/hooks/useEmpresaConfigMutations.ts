@@ -27,6 +27,7 @@ export function useEmpresaConfigMutations(empresaId: string | undefined) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['empresa_config'] })
+      queryClient.invalidateQueries({ queryKey: ['oficinas'] })
     },
   })
 

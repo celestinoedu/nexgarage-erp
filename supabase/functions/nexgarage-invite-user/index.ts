@@ -7,10 +7,8 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
  * O Supabase Auth é compartilhado com o NexLab (mesmo projeto). Por isso:
  * - e-mail novo → convite com `product: 'nexgarage'` (o template de e-mail
  *   usa esse campo para mostrar o texto do NexGarage) e criação do profile;
- * - e-mail que já existe no Auth → só cria o profile no schema `nexgarage`;
- *   a pessoa entra com a senha que já usa. Nenhum e-mail é enviado.
- * - se der erro depois do convite, só apaga o usuário do Auth quando ele foi
- *   criado AGORA. Um usuário pré-existente (ex.: do NexLab) nunca é apagado.
+ * - e-mail que já existe no Auth → vincula o login à oficina escolhida.
+ *   A pessoa entra com a senha que já usa. Nenhum e-mail é enviado.
  */
 
 const corsHeaders = {
@@ -25,6 +23,7 @@ type InviteInput = {
   email?: string
   nome?: string
   role?: Papel
+  empresa_id?: string
 }
 
 const requiredEnv = (name: string) => {
@@ -48,15 +47,6 @@ Deno.serve(async (request) => {
     const { data: authData, error: authError } = await supabase.auth.getUser(token)
     if (authError || !authData.user) return json({ error: 'Sessão inválida. Entre novamente.' }, 401)
 
-    const { data: caller, error: profileError } = await supabase
-      .from('profiles')
-      .select('empresa_id, role, ativo')
-      .eq('id', authData.user.id)
-      .maybeSingle()
-    if (profileError || !caller || caller.role !== 'admin' || !caller.ativo) {
-      return json({ error: 'Somente administradores podem convidar usuários.' }, 403)
-    }
-
     const body = (await request.json()) as InviteInput
     const email = body.email?.trim().toLowerCase()
     const nome = body.nome?.trim()
@@ -65,54 +55,53 @@ Deno.serve(async (request) => {
       return json({ error: 'Preencha nome, e-mail e papel corretamente.' }, 400)
     }
 
+    let empresaId = body.empresa_id
+    if (empresaId === undefined) {
+      const { data: principal, error } = await supabase
+        .from('profiles').select('empresa_id').eq('id', authData.user.id).maybeSingle()
+      if (error) throw error
+      empresaId = principal?.empresa_id
+    }
+    if (typeof empresaId !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(empresaId)) {
+      return json({ error: 'Selecione uma oficina válida.' }, 400)
+    }
+    const { data: caller, error: profileError } = await supabase
+      .from('oficina_usuarios')
+      .select('role, ativo, oficina:empresas!inner(is_demo)')
+      .eq('usuario_id', authData.user.id)
+      .eq('empresa_id', empresaId)
+      .eq('oficina.is_demo', false)
+      .maybeSingle()
+    if (profileError || !caller || caller.role !== 'admin' || !caller.ativo) {
+      return json({ error: 'Somente administradores desta oficina podem convidar usuários.' }, 403)
+    }
+
     // Já existe login com este e-mail (NexGarage ou outro sistema Lotus)?
     const { data: existenteId, error: buscaError } = await supabase.rpc('buscar_usuario_auth', { p_email: email })
     if (buscaError) throw buscaError
 
-    if (existenteId) {
-      const { data: perfilExistente } = await supabase
-        .from('profiles')
-        .select('empresa_id')
-        .eq('id', existenteId)
-        .maybeSingle()
-      if (perfilExistente) {
-        return json(
-          {
-            error:
-              perfilExistente.empresa_id === caller.empresa_id
-                ? 'Este e-mail já é usuário desta oficina.'
-                : 'Este e-mail já está vinculado a outra oficina no NexGarage.',
-          },
-          400,
-        )
+    let usuarioId = existenteId as string | null
+    if (!usuarioId) {
+      const appUrl = requiredEnv('NEXGARAGE_APP_URL').replace(/\/$/, '')
+      const { data: invited, error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email, {
+        redirectTo: `${appUrl}/`,
+        data: { nome, product: 'nexgarage', must_change_password: true },
+      })
+      if (inviteError || !invited.user) {
+        console.error('[nexgarage-invite-user] convite', inviteError?.code)
+        return json({ error: 'Não foi possível enviar o e-mail de convite.' }, 400)
       }
-      const { error: insertError } = await supabase
-        .from('profiles')
-        .insert({ id: existenteId, empresa_id: caller.empresa_id, nome, role, ativo: true })
-      if (insertError) throw insertError
-      return json({ ok: true, userId: existenteId, vinculado: true })
+      usuarioId = invited.user.id
     }
 
-    const appUrl = requiredEnv('NEXGARAGE_APP_URL').replace(/\/$/, '')
-    const { data: invited, error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${appUrl}/`,
-      data: { nome, product: 'nexgarage', must_change_password: true },
+    const { data: criado, error: insertError } = await supabase.rpc('vincular_usuario_oficina', {
+      p_admin: authData.user.id, p_empresa: empresaId, p_usuario: usuarioId, p_nome: nome, p_role: role,
     })
-    if (inviteError || !invited.user) {
-      console.error('[nexgarage-invite-user] convite', inviteError)
-      return json({ error: 'Não foi possível enviar o e-mail de convite.' }, 400)
+    if (insertError) throw insertError
+    if (!criado) {
+      return json({ error: 'Este e-mail já está cadastrado nesta oficina. Gerencie o acesso na lista de usuários.' }, 409)
     }
-
-    const { error: insertError } = await supabase
-      .from('profiles')
-      .insert({ id: invited.user.id, empresa_id: caller.empresa_id, nome, role, ativo: true })
-    if (insertError) {
-      // Usuário criado agora por este convite: seguro remover.
-      await supabase.auth.admin.deleteUser(invited.user.id)
-      throw insertError
-    }
-
-    return json({ ok: true, userId: invited.user.id, vinculado: false })
+    return json({ ok: true, userId: usuarioId, vinculado: Boolean(existenteId) })
   } catch (error) {
     console.error('[nexgarage-invite-user]', error)
     return json({ error: 'Não foi possível concluir o convite agora.' }, 500)

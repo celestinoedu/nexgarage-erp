@@ -18,10 +18,10 @@ import { Label } from '@/components/ui/label'
 import { useUsuarioMutations } from '../hooks/useUsuarioMutations'
 import { cn } from '@/lib/utils'
 import { SeletorPapel } from './SeletorPapel'
-import type { Profile } from '@/hooks/useProfile'
+import type { UsuarioOficina } from '../hooks/useUsuarios'
 
 const schema = z.object({
-  nome: z.string().min(1, 'Informe o nome'),
+  nome: z.string(),
   role: z.enum(['admin', 'consultor', 'mecanico', 'financeiro']),
   ativo: z.boolean(),
 })
@@ -31,7 +31,7 @@ type FormValues = z.infer<typeof schema>
 interface EditarUsuarioDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  usuario: Profile | null
+  usuario: UsuarioOficina | null
   ehVoceMesmo: boolean
 }
 
@@ -42,6 +42,7 @@ export function EditarUsuarioDialog({ open, onOpenChange, usuario, ehVoceMesmo }
     register,
     handleSubmit,
     reset,
+    setError,
     watch,
     setValue,
     formState: { errors, isSubmitting },
@@ -60,6 +61,10 @@ export function EditarUsuarioDialog({ open, onOpenChange, usuario, ehVoceMesmo }
 
   const onSubmit = async (values: FormValues) => {
     if (!usuario) return
+    if (usuario.nome_editavel && !values.nome.trim()) {
+      setError('nome', { message: 'Informe o nome' })
+      return
+    }
     try {
       await atualizarUsuario.mutateAsync({
         id: usuario.id,
@@ -77,13 +82,13 @@ export function EditarUsuarioDialog({ open, onOpenChange, usuario, ehVoceMesmo }
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Editar usuário</DialogTitle>
-          <DialogDescription>Altere o nome, o papel ou desative o acesso.</DialogDescription>
+          <DialogDescription>Gerencie o papel e o acesso nesta oficina.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="nome">Nome</Label>
-            <Input id="nome" {...register('nome')} />
+            <Input id="nome" required={usuario?.nome_editavel} readOnly={!usuario?.nome_editavel} {...register('nome')} />
             {errors.nome && <p className="text-sm text-danger-500">{errors.nome.message}</p>}
           </div>
 

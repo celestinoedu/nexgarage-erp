@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Link } from 'react-router-dom'
-import { Building2, Users, FileText, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { Building2, Network, Users, FileText, SlidersHorizontal, type LucideIcon } from 'lucide-react'
 import { Card, CardContent, CardTitle, CardDescription } from '@/components/ui/card'
 import { EmpresaConfigDialog } from './components/EmpresaConfigDialog'
 
@@ -25,6 +25,12 @@ export function ConfiguracoesPage() {
           titulo="Informações do Negócio"
           descricao="Nome, logo, endereço, telefone e e-mail — o que aparece no cabeçalho dos documentos impressos."
           onClick={() => setEmpresaAberta(true)}
+        />
+        <Tile
+          icon={Network}
+          titulo="Oficinas"
+          descricao="Troque de unidade ou cadastre uma filial."
+          to="/configuracoes/oficinas"
         />
         <Tile
           icon={SlidersHorizontal}

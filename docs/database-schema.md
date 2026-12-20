@@ -7,6 +7,9 @@ Fonte: `supabase/migrations/`. Este documento resume; em caso de dúvida, vale o
 - Toda tabela de negócio tem `empresa_id`. Um trigger preenche com a oficina de quem está logado (`current_empresa_id()`) e impede trocar depois. O valor enviado pelo frontend é ignorado; a service_role (provisionamento) pode informar.
 - Referências entre tabelas usam FK composta `(empresa_id, id)`: um veículo não pode apontar para cliente de outra oficina, mesmo que alguém tente.
 - Índices sempre começam por `empresa_id`.
+- A oficina principal continua em `profiles.empresa_id`. A migration de multilojas copia os papéis e a situação dos perfis existentes para `oficina_usuarios`. Novos perfis também geram um vínculo principal automaticamente.
+- `oficina_usuarios` guarda o papel e a situação por oficina. O navegador indica a unidade da requisição pelo cabeçalho `x-nexgarage-oficina`. O banco confere o vínculo ativo com o usuário autenticado. Sem cabeçalho, usa a oficina principal ativa.
+- `empresas.matriz_id` identifica a rede à qual uma filial pertence. O acesso a cada unidade depende de vínculo próprio, inclusive entre matriz e filiais.
 
 ## Tabelas (Fase 1)
 
@@ -14,7 +17,8 @@ Fonte: `supabase/migrations/`. Este documento resume; em caso de dúvida, vale o
 |---|---|---|
 | `empresas` | A oficina (tenant) | numeração de OS e orçamento, flags do cabeçalho dos documentos, plano/status da assinatura, `is_demo` |
 | `configuracoes` | Preferências da oficina (1:1, criada por trigger) | validade do orçamento, garantia de serviços e peças, quando baixar estoque, exige orçamento aprovado, estoque negativo, margem e comissões padrão, textos, checklist de entrada (jsonb) |
-| `profiles` | Acesso ao NexGarage | `id` = `auth.users.id`; papel; ativo; CPF/CNPJ do titular |
+| `profiles` | Perfil do usuário | `id` = `auth.users.id`, oficina principal, CPF/CNPJ do titular |
+| `oficina_usuarios` | Vínculos com oficinas | `(empresa_id, usuario_id)`, papel e situação por unidade |
 | `clientes` | PF ou PJ | documento único por oficina, endereço, `aceita_contato` (LGPD) |
 | `veiculos` | Vários por cliente | placa única por oficina, normalizada (`ABC1D23`), aceita Mercosul e antiga; km atual |
 | `produtos` | Peças e produtos | código único por oficina, custo, venda, estoque atual/mínimo, `controla_estoque`, localização, aplicação, NCM |
@@ -69,9 +73,10 @@ Usuário inativo ou sem perfil não lê nada. `anon` não tem acesso a nenhuma t
 
 - Acesso: `current_empresa_id()`, `is_active_user()`, `tem_papel(papeis[])`, `is_admin_user()`, `pode_cadastrar()`.
 - RPCs do usuário: `update_my_profile(nome, documento)`, `complete_my_onboarding(...)`.
+- Multilojas: `minhas_oficinas()` lista os vínculos ativos do próprio usuário. `meu_perfil_na_oficina()` resolve o papel na unidade escolhida. `usuarios_da_oficina()` e `editar_usuario_da_oficina(...)` administram a equipe da unidade. `criar_filial(id, nome)` cria a oficina e vincula o administrador na mesma transação.
 - Só service_role: `buscar_usuario_auth(email)` (usada pelas Edge Functions para vincular quem já tem login).
 
-Todas com `security definer` e `search_path = ''`.
+As funções de acesso fixam `search_path = ''`. A função `vincular_usuario_oficina(...)` roda com os privilégios da service_role e revalida o administrador antes de gravar o vínculo.
 
 ## Storage
 
