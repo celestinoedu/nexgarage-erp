@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Loader2, Plus, Pencil, Lock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { useProfile, type Profile } from '@/hooks/useProfile'
-import { useUsuarios } from './hooks/useUsuarios'
+import { useProfile } from '@/hooks/useProfile'
+import { useUsuarios, type UsuarioOficina } from './hooks/useUsuarios'
 import { VincularUsuarioDialog } from './components/VincularUsuarioDialog'
 import { EditarUsuarioDialog } from './components/EditarUsuarioDialog'
 import { ROLE_USUARIO_LABEL } from '@/types/domain'
@@ -16,7 +16,7 @@ export function UsuariosPage() {
   const podeGerenciar = profile?.role === 'admin'
 
   const [novoAberto, setNovoAberto] = React.useState(false)
-  const [usuarioEditando, setUsuarioEditando] = React.useState<Profile | null>(null)
+  const [usuarioEditando, setUsuarioEditando] = React.useState<UsuarioOficina | null>(null)
 
   return (
     <div className="flex flex-col gap-4">
@@ -31,7 +31,7 @@ export function UsuariosPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Usuários</h1>
-          <p className="text-sm text-slate-500">Quem tem acesso ao NexGarage e com qual papel.</p>
+          <p className="text-sm text-slate-500">Quem tem acesso à oficina ativa e com qual papel.</p>
         </div>
         {podeGerenciar && (
           <Button onClick={() => setNovoAberto(true)}>

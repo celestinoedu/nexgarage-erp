@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { OficinaGate } from './OficinaGate'
 
 /** Bloqueia acesso a quem não está logado, preservando a rota de origem. */
 export function ProtectedRoute() {
@@ -26,5 +27,5 @@ export function ProtectedRoute() {
     return <Navigate to="/redefinir-senha" replace />
   }
 
-  return <Outlet />
+  return <OficinaGate key={session.user.id}><Outlet /></OficinaGate>
 }

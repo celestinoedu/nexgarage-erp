@@ -499,6 +499,91 @@ reset role;
 select teste_ng.ok('Storage: bucket próprio nexgarage-logos criado e público',
   (select public from storage.buckets where id = 'nexgarage-logos'));
 
+-- ---------------------------------------------- filiais e papéis por oficina
+select teste_ng.como('1a000000-0000-4000-8000-0000000000a1');
+set role authenticated;
+select teste_ng.ok('Multilojas: perfis existentes mantêm a oficina principal',
+  (select id from nexgarage.minhas_oficinas() where principal) = 'a1111111-0000-4000-8000-000000000000'
+  and nexgarage.current_empresa_id() = 'a1111111-0000-4000-8000-000000000000');
+select nexgarage.criar_filial('afa11111-0000-4000-8000-000000000000', 'Filial do teste');
+select nexgarage.criar_filial('afa11111-0000-4000-8000-000000000000', 'Filial do teste');
+select teste_ng.ok('Multilojas: criar filial adiciona acesso e permite repetir o mesmo pedido',
+  (select count(*) from nexgarage.minhas_oficinas()) = 2
+  and (select papel from nexgarage.minhas_oficinas() where not principal) = 'admin'
+  and not exists (select 1 from nexgarage.minhas_oficinas() where id = 'b2222222-0000-4000-8000-000000000000'));
+select set_config('request.headers', '{"x-nexgarage-oficina":"afa11111-0000-4000-8000-000000000000"}', false);
+select teste_ng.ok('Multilojas: filial começa com cadastros, OS, estoque e financeiro próprios',
+  nexgarage.current_empresa_id() = 'afa11111-0000-4000-8000-000000000000'
+  and (select count(*) from nexgarage.configuracoes) = 1
+  and (select count(*) from nexgarage.clientes) = 0
+  and (select count(*) from nexgarage.produtos) = 0
+  and (select count(*) from nexgarage.ordens_servico) = 0
+  and (select count(*) from nexgarage.contas_receber) = 0
+  and teste_ng.erro($$select nexgarage.mudar_status_os('05000000-0000-4000-8000-0000000000a9', 'pronta')$$) like '%não encontrada%');
+insert into nexgarage.clientes (id, nome) values ('caf11111-0000-4000-8000-000000000000', 'Cliente da filial');
+insert into nexgarage.ordens_servico (cliente_id) values ('caf11111-0000-4000-8000-000000000000');
+select nexgarage.complete_my_onboarding('Admin A', 'Filial do teste', '11999990000', 'filial@teste');
+select teste_ng.ok('Multilojas: gravação e configuração usam a filial da requisição',
+  (select empresa_id from nexgarage.clientes where id = 'caf11111-0000-4000-8000-000000000000') = nexgarage.current_empresa_id()
+  and (select numero from nexgarage.ordens_servico) = 1
+  and (select onboarding_concluido from nexgarage.empresas));
+select teste_ng.ok('Multilojas: acesso direto ao cadastro de vínculos é privado',
+  teste_ng.erro('select * from nexgarage.oficina_usuarios') like '%permission denied%'
+  and not has_function_privilege('authenticated',
+    'nexgarage.vincular_usuario_oficina(uuid,uuid,uuid,text,nexgarage.papel_usuario)', 'execute'));
+select teste_ng.ok('Multilojas: dados comerciais editáveis e vínculo com matriz protegido',
+  has_column_privilege('authenticated', 'nexgarage.empresas', 'nome_fantasia', 'update')
+  and not has_column_privilege('authenticated', 'nexgarage.empresas', 'matriz_id', 'update')
+  and not has_column_privilege('authenticated', 'nexgarage.empresas', 'is_demo', 'update'));
+
+reset role;
+select teste_ng.como(null);
+set role service_role;
+select nexgarage.vincular_usuario_oficina(
+  '1a000000-0000-4000-8000-0000000000a1', 'afa11111-0000-4000-8000-000000000000',
+  '1a000000-0000-4000-8000-0000000000c1', 'Consultor A', 'mecanico');
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000c1');
+set role authenticated;
+select teste_ng.ok('Multilojas: segundo vínculo atribui papel só à filial',
+  (select role from nexgarage.meu_perfil_na_oficina()) = 'mecanico'
+  and (select count(*) from nexgarage.usuarios_da_oficina()) = 1
+  and not nexgarage.pode_cadastrar()
+  and not nexgarage.pode_gerir_logo('afa11111-0000-4000-8000-000000000000')
+  and teste_ng.erro($$select nexgarage.criar_filial('afb11111-0000-4000-8000-000000000000', 'Outra')$$) is not null);
+select set_config('request.headers', '{}', false);
+select teste_ng.ok('Multilojas: voltar à matriz restaura papel e escopo da matriz',
+  (select role from nexgarage.meu_perfil_na_oficina()) = 'consultor' and nexgarage.pode_cadastrar()
+  and not exists (select 1 from nexgarage.clientes where id = 'caf11111-0000-4000-8000-000000000000'));
+select set_config('request.headers', '{"x-nexgarage-oficina":"b2222222-0000-4000-8000-000000000000"}', false);
+select teste_ng.ok('Multilojas: seleção sem vínculo não usa a oficina principal',
+  nexgarage.current_empresa_id() is null and not nexgarage.pode_cadastrar()
+  and not exists (select 1 from nexgarage.clientes));
+select set_config('request.headers', '{"x-nexgarage-oficina":"invalida"}', false);
+select teste_ng.ok('Multilojas: seleção inválida também fica sem escopo',
+  nexgarage.current_empresa_id() is null and not nexgarage.is_active_user());
+
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000a1');
+set role authenticated;
+select set_config('request.headers', '{"x-nexgarage-oficina":"afa11111-0000-4000-8000-000000000000"}', false);
+select nexgarage.editar_usuario_da_oficina('1a000000-0000-4000-8000-0000000000c1', 'Nome incorreto', 'mecanico', false);
+select teste_ng.ok('Multilojas: revogar acesso não altera perfil nem papel da matriz',
+  (select not ativo and nome = 'Carlos Consultor' from nexgarage.usuarios_da_oficina()
+    where id = '1a000000-0000-4000-8000-0000000000c1')
+  and nexgarage.pode_gerir_logo('afa11111-0000-4000-8000-000000000000')
+  and not nexgarage.pode_gerir_logo('b2222222-0000-4000-8000-000000000000'));
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000c1');
+set role authenticated;
+select teste_ng.ok('Multilojas: acesso revogado na filial e ativo na matriz',
+  not nexgarage.is_active_user() and (select count(*) from nexgarage.minhas_oficinas()) = 1);
+select set_config('request.headers', '{}', false);
+select teste_ng.ok('Multilojas: matriz continua ativa após revogação na filial',
+  nexgarage.is_active_user() and (select role from nexgarage.meu_perfil_na_oficina()) = 'consultor');
+reset role;
+select teste_ng.como(null);
+
 \echo
 select case when ok then 'PASS' else 'FAIL' end || '  ' || nome || coalesce('  — ' || detalhe, '') from teste_ng.resultado order by n;
 select (select count(*) from teste_ng.resultado where ok) || '/' || count(*) || ' passaram' from teste_ng.resultado;

@@ -21,7 +21,7 @@ export function useProfile() {
   return useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle()
+      const { data, error } = await supabase.rpc('meu_perfil_na_oficina').maybeSingle()
       if (error) throw error
       // null = a conta existe no Auth (compartilhado com o NexLab), mas não tem
       // acesso ao NexGarage. O OnboardingGate mostra a tela de 'sem acesso'.

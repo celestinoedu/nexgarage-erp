@@ -42,3 +42,7 @@ Pendente da fase: fotos no checklist (precisa de bucket de fotos e política de 
 
 - Portar do NexLab a cobrança da mensalidade (Mercado Pago, faturas, bloqueio por atraso). Hoje o plano só aparece no Meu Perfil.
 - Oficina de demonstração com dados de exemplo.
+
+## Multilojas (v0.4.0)
+
+- Troca de oficina, cadastro de filiais e papéis por unidade no mesmo login.

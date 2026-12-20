@@ -10,6 +10,8 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
 import { useProfile } from '@/hooks/useProfile'
+import { useOficinas } from '@/hooks/useOficinas'
+import { abrirOficina } from '@/lib/oficinaAtiva'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -33,6 +35,8 @@ export function OnboardingPage() {
   const { user } = useAuth()
   const { data: empresa, isLoading: carregandoEmpresa } = useEmpresaConfig()
   const { data: profile, isLoading: carregandoPerfil } = useProfile()
+  const { data: oficinas } = useOficinas()
+  const outraOficina = oficinas?.find((oficina) => oficina.id !== empresa?.id)
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { nome_fantasia: '', nome_responsavel: '', telefone: '', email: '', documento: '', endereco: '' },
@@ -68,6 +72,7 @@ export function OnboardingPage() {
 
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['empresa_config'] }),
+      queryClient.invalidateQueries({ queryKey: ['oficinas'] }),
       queryClient.invalidateQueries({ queryKey: ['profile', user?.id] }),
     ])
     toast.success('Tudo pronto! Seu NexGarage foi configurado.')
@@ -79,7 +84,7 @@ export function OnboardingPage() {
       <div className="mx-auto w-full max-w-2xl">
         <div className="mb-7 flex justify-center"><Logo size="md" /></div>
         <div className="mb-6 text-center">
-          <p className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">Primeiro acesso · etapa 2 de 2</p>
+          <p className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">Configuração da oficina</p>
           <h1 className="mt-2 text-3xl font-bold tracking-[-0.04em] text-ink">Vamos preparar sua oficina</h1>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">Confirme os dados abaixo. Eles identificam sua conta e também podem aparecer nos documentos gerados pelo NexGarage, como orçamentos e ordens de serviço.</p>
         </div>
@@ -103,6 +108,13 @@ export function OnboardingPage() {
             </form>
           </CardContent>
         </Card>
+        {outraOficina && (
+          <div className="mt-4 text-center">
+            <Button type="button" variant="secondary" onClick={() => abrirOficina(outraOficina.id)}>
+              Voltar para {outraOficina.nome_fantasia || 'a outra oficina'}
+            </Button>
+          </div>
+        )}
       </div>
     </main>
   )

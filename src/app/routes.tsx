@@ -30,6 +30,7 @@ const ContasReceberPage = lazyPage(() => import('@/features/financeiro/ContasRec
 const ConfiguracoesPage = lazyPage(() => import('@/features/configuracoes/ConfiguracoesPage'), 'ConfiguracoesPage')
 const PreferenciasPage = lazyPage(() => import('@/features/configuracoes/PreferenciasPage'), 'PreferenciasPage')
 const UsuariosPage = lazyPage(() => import('@/features/configuracoes/UsuariosPage'), 'UsuariosPage')
+const OficinasPage = lazyPage(() => import('@/features/configuracoes/OficinasPage'), 'OficinasPage')
 const TermosPage = lazyPage(() => import('@/features/configuracoes/TermosPage'), 'TermosPage')
 const MeuPerfilPage = lazyPage(() => import('@/features/configuracoes/MeuPerfilPage'), 'MeuPerfilPage')
 const OnboardingPage = lazyPage(() => import('@/features/onboarding/OnboardingPage'), 'OnboardingPage')
@@ -85,6 +86,7 @@ export function AppRoutes() {
                 <Route path="/configuracoes" element={<ConfiguracoesPage />} />
                 <Route path="/configuracoes/preferencias" element={<PreferenciasPage />} />
                 <Route path="/configuracoes/usuarios" element={<UsuariosPage />} />
+                <Route path="/configuracoes/oficinas" element={<OficinasPage />} />
                 <Route path="/configuracoes/termos" element={<TermosPage />} />
                 <Route path="/meu-perfil" element={<MeuPerfilPage />} />
               </Route>

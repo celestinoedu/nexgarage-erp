@@ -2,6 +2,11 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-20
+
+- Uma conta pode acessar várias oficinas. O seletor no topo troca de unidade, e Configurações › Oficinas permite cadastrar uma filial.
+- O administrador gerencia os papéis da equipe por unidade. Cada oficina tem cadastros, ordens de serviço, estoque e contas a receber próprios.
+
 ## [0.3.1] - 2026-12-15
 
 - Na lista de Ordens de Serviço, a linha inteira abre a OS. Os indicadores de baixa e conta a receber ocupam apenas o espaço dos ícones e mostram a descrição ao passar o mouse ou tocar.

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Link } from 'react-router-dom'
-import { LogOut, User as UserIcon, Building2, Bell, AlertTriangle, ChevronDown } from 'lucide-react'
+import { LogOut, User as UserIcon, Building2, Bell, AlertTriangle, Check, ChevronDown } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useEmpresaConfig } from '@/hooks/useEmpresaConfig'
 import { useProdutos } from '@/features/produtos/hooks'
@@ -11,11 +11,15 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Logo } from '@/components/shared/Logo'
 import { EmpresaConfigDialog } from '@/features/configuracoes/components/EmpresaConfigDialog'
 import { useProfile } from '@/hooks/useProfile'
+import { useOficinas } from '@/hooks/useOficinas'
+import { abrirOficina } from '@/lib/oficinaAtiva'
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 
 export function Topbar() {
   const { user, signOut } = useAuth()
   const { data: empresa } = useEmpresaConfig()
   const { data: profile } = useProfile()
+  const { data: oficinas } = useOficinas()
   const { data: produtos } = useProdutos()
   const iniciais = getIniciais(profile?.nome ?? user?.email)
   const [configAberta, setConfigAberta] = React.useState(false)
@@ -50,15 +54,28 @@ export function Topbar() {
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setConfigAberta(true)}
-          className="flex items-center gap-2 rounded-full border border-slate-200 py-1.5 pl-3 pr-3.5 text-sm font-medium text-slate-600 outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-500/40"
-          title="Informações do negócio"
-        >
-          <Building2 size={16} className="text-slate-400" />
-          <span className="hidden sm:inline">{empresa?.nome_fantasia ?? 'NexGarage'}</span>
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" aria-label={`Oficina ativa: ${empresa?.nome_fantasia || 'Oficina'}`}
+              className="flex min-w-0 items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-600 outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-500/40">
+              <Building2 size={16} className="shrink-0 text-slate-400" />
+              <span className="max-w-20 truncate sm:max-w-52">{empresa?.nome_fantasia || 'Oficina'}</span>
+              <ChevronDown size={13} className="shrink-0" aria-hidden="true" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuLabel>Oficinas</DropdownMenuLabel>
+            {oficinas?.map((oficina) => (
+              <DropdownMenuItem key={oficina.id} disabled={oficina.id === empresa?.id} onSelect={() => abrirOficina(oficina.id)}>
+                <span className="min-w-0 flex-1 truncate">{oficina.nome_fantasia || 'Oficina'}</span>
+                {oficina.id === empresa?.id && <Check size={15} aria-label="Oficina ativa" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild><Link to="/configuracoes/oficinas">Ver oficinas</Link></DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setConfigAberta(true)}>Informações da oficina</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <Popover>
           <PopoverTrigger asChild>

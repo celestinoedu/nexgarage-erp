@@ -6,7 +6,7 @@ O NexGarage usa **o mesmo projeto Supabase do NexLab** (plano Pro), num schema p
 
 1. Supabase › SQL Editor › New query.
 2. Cole o conteúdo de `supabase/migrations/0001_base_cadastros.sql` e execute **uma vez** (não é reexecutável).
-3. Aplique `0002_orcamentos_os.sql` e depois `20261214114540_acoes_os.sql`. Aplique os arquivos na ordem e registre quais já foram executados.
+3. Aplique `0002_orcamentos_os.sql`, `20261214114540_acoes_os.sql` e `20261220191522_nexgarage_multilojas.sql`, nessa ordem. Registre quais já foram executados.
 4. Confira: em Table Editor, troque o schema para `nexgarage` e veja as tabelas `empresas`, `clientes`, `veiculos`, `produtos`, `orcamentos`, `ordens_servico`...
 
 ## 2. Expor o schema na API
@@ -60,6 +60,8 @@ select u.id, e.id, 'Fulano', 'admin' from e, auth.users u where u.email = 'fulan
 (O usuário precisa existir no Auth antes. Crie em Authentication › Users se for novo.)
 
 ## 7. Deploy (GitHub Pages)
+
+Para publicar multilojas, aplique primeiro a migration e atualize `nexgarage-invite-user` no mesmo projeto. Depois integre o código do site à `main`.
 
 1. Crie o repositório e envie o código.
 2. Settings › Secrets › Actions: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (as mesmas do NexLab).

@@ -1,5 +1,11 @@
 # Regras de negócio
 
+## Oficinas e filiais
+
+- O mesmo login pode ter papéis diferentes por unidade. Trocar de oficina troca os cadastros, as ordens, o estoque, as contas a receber e as preferências exibidas.
+- O administrador de uma unidade configurada pode cadastrar uma filial. Ele recebe acesso à nova unidade e pode vincular a equipe em Configurações › Usuários.
+- Cada unidade configura os próprios dados comerciais e tem numeração própria de OS e orçamento. A filial nasce com o plano e a situação de assinatura cadastrados na matriz.
+
 ## Clientes e veículos
 
 - Cliente é pessoa física (CPF) ou jurídica (CNPJ). Documento é opcional, mas único por oficina quando informado.

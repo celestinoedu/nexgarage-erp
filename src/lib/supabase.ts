@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase'
+import { CABECALHO_OFICINA, oficinaSelecionada } from './oficinaAtiva'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -40,6 +41,15 @@ export const supabase = createClient<Database, typeof DB_SCHEMA>(
   configurado ? supabaseAnonKey : 'placeholder-anon-key',
   {
     db: { schema: DB_SCHEMA },
+    global: {
+      fetch: (input, init) => {
+        const url = new URL(input instanceof Request ? input.url : input)
+        if (!oficinaSelecionada || !url.pathname.startsWith('/rest/v1/')) return fetch(input, init)
+        const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
+        headers.set(CABECALHO_OFICINA, oficinaSelecionada)
+        return fetch(input, { ...init, headers })
+      },
+    },
     auth: {
       persistSession: true,
       autoRefreshToken: true,
