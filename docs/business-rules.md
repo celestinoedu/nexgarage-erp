@@ -72,6 +72,12 @@
 - O relatório de contas a receber inclui o valor líquido de cada parcela em aberto no extrato da Stone, pela data prevista de repasse. A importação é uma fotografia do extrato e não confirma depósitos.
 - O saldo de caixa soma o saldo inicial e as entradas, descontadas as saídas. Registre os valores efetivamente disponíveis no caixa. A agenda da Stone fica no relatório de contas a receber.
 
+## Contas a pagar
+
+- O relatório mostra valores nominais e apresenta à parte os descontos aplicáveis até o vencimento. Ao registrar um pagamento já realizado, informe o valor efetivamente pago.
+- Uma despesa mensal mantém um lançamento por competência a partir do mês inicial. Se o dia informado não existir naquele mês, vence no último dia do mês. Sem dia informado, a conta aparece com vencimento a definir.
+- Registrar um pagamento na conta atualiza a situação do título. O Caixa continua registrando os movimentos efetivos da oficina.
+
 ## Decisões já tomadas (Fase 3 em diante)
 
 - Contas a receber com parcelas; formas de pagamento configuráveis com taxa da maquininha.

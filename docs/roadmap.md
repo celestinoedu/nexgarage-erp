@@ -25,7 +25,8 @@ Pendente da fase: fotos no checklist (precisa de bucket de fotos e política de 
 - Entregue: lançamento de uma conta a receber por OS, vencimento, consulta e estorno.
 - Entregue: repasses previstos da Stone no relatório e saldo de caixa com entradas e saídas por oficina.
 - `formas_pagamento` (com taxa), `contas_financeiras`, `categorias_financeiras`
-- Parcelamento, baixa de recebimentos e contas a pagar
+- Entregue: contas a pagar, despesas mensais e registro de pagamentos.
+- Parcelamento e baixa de recebimentos
 - Comissões dos mecânicos; fluxo de caixa
 
 ## Fase 4 — Painel e relatórios

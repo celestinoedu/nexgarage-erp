@@ -630,6 +630,49 @@ reset role;
 select set_config('request.headers', '{}', false);
 select teste_ng.como(null);
 
+-- --------------------------------------------- contas a pagar e despesas mensais
+select teste_ng.como('1a000000-0000-4000-8000-0000000000f1');
+set role authenticated;
+insert into nexgarage.despesas_mensais (descricao, valor, mes_inicio, dia_vencimento)
+values ('Contador teste', 400, '2027-01-01', null), ('Despesa dia 31', 50, '2027-02-01', 31);
+insert into nexgarage.contas_pagar (id, favorecido, descricao, competencia, vencimento, valor, desconto)
+values ('ca000000-0000-4000-8000-000000000004', 'Fornecedor teste', 'Boleto teste',
+        '2027-02-01', '2027-02-02', 200, 10);
+select nexgarage.gerar_contas_mensais('2027-02-01');
+select nexgarage.gerar_contas_mensais('2027-02-01');
+select teste_ng.ok('Contas a pagar: recorrência, descontos e dia ainda não definido',
+  (select count(*) from nexgarage.contas_pagar where competencia = '2027-02-01') = 3
+  and (select vencimento is null and valor = 400 from nexgarage.contas_pagar where competencia = '2027-02-01' and favorecido = 'Contador teste')
+  and (select vencimento = '2027-02-28' from nexgarage.contas_pagar where competencia = '2027-02-01' and favorecido = 'Despesa dia 31')
+  and (select desconto = 10 from nexgarage.contas_pagar where id = 'ca000000-0000-4000-8000-000000000004'));
+
+update nexgarage.contas_pagar set pago_em = current_date, valor_pago = 190
+where id = 'ca000000-0000-4000-8000-000000000004';
+update nexgarage.contas_pagar set pago_em = current_date, valor_pago = 1
+where id = 'ca000000-0000-4000-8000-000000000004';
+select teste_ng.ok('Contas a pagar: baixa preserva o valor nominal e não se repete',
+  (select pago_em = current_date and valor_pago = 190 and valor = 200
+   from nexgarage.contas_pagar where id = 'ca000000-0000-4000-8000-000000000004')
+  and teste_ng.erro($$update nexgarage.contas_pagar set valor = 190$$) like '%permission denied%');
+
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000e1');
+set role authenticated;
+select teste_ng.ok('Mecânico não lê as contas a pagar nem as despesas mensais',
+  not exists (select 1 from nexgarage.contas_pagar)
+  and not exists (select 1 from nexgarage.despesas_mensais));
+reset role;
+select teste_ng.como('1a000000-0000-4000-8000-0000000000a1');
+set role authenticated;
+select set_config('request.headers', '{"x-nexgarage-oficina":"afa11111-0000-4000-8000-000000000000"}', false);
+select nexgarage.gerar_contas_mensais('2027-02-01');
+select teste_ng.ok('Filial não gera nem lê despesas mensais da matriz',
+  not exists (select 1 from nexgarage.contas_pagar)
+  and not exists (select 1 from nexgarage.despesas_mensais));
+reset role;
+select set_config('request.headers', '{}', false);
+select teste_ng.como(null);
+
 \echo
 select case when ok then 'PASS' else 'FAIL' end || '  ' || nome || coalesce('  — ' || detalhe, '') from teste_ng.resultado order by n;
 select (select count(*) from teste_ng.resultado where ok) || '/' || count(*) || ' passaram' from teste_ng.resultado;

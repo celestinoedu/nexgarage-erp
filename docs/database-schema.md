@@ -56,6 +56,7 @@ Regras no banco:
 - O estorno preserva a conta no histórico. Antes de cancelar a OS ou alterar o cliente ou o valor total, estorne a cobrança em aberto.
 - `recebiveis_stone` guarda parcelas pendentes importadas pelo operador com referência única por oficina, data de captura, vencimento, valor bruto e líquido. A interface usa o líquido do extrato. A leitura é restrita a administrador e financeiro da oficina ativa.
 - `caixa_movimentos` guarda o saldo inicial único por oficina e os movimentos de entrada e saída. O banco atribui a oficina, a data local e o usuário do lançamento. Administrador e financeiro podem registrar novos movimentos na oficina ativa, preservando o histórico.
+- `contas_pagar` guarda contas avulsas e mensais, valor nominal, desconto até o vencimento e registro de pagamento. `despesas_mensais` define a recorrência por oficina e pode ter o dia de vencimento em aberto. `gerar_contas_mensais(mes)` cria no máximo uma parcela por despesa e competência, com a chave composta pela oficina. As duas tabelas restringem o acesso à oficina ativa e aos papéis administrador e financeiro.
 
 ## Papéis e RLS
 
