@@ -23,7 +23,7 @@ export function Sidebar() {
             {grupo.titulo && (
               <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-200/45">{grupo.titulo}</p>
             )}
-            {grupo.itens.filter((item) => item.to !== '/contas-receber' || podeGerirRecebiveis).map((item) => (
+            {grupo.itens.filter((item) => !item.financeiro || podeGerirRecebiveis).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

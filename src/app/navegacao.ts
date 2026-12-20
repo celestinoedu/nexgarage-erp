@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Banknote,
   Car,
   ClipboardList,
   FileText,
@@ -24,6 +25,7 @@ export interface ItemNavegacao {
   end?: boolean
   /** Módulo de uma próxima fase: aparece no menu com o selo "Em breve". */
   emBreve?: boolean
+  financeiro?: boolean
 }
 
 export interface GrupoNavegacao {
@@ -58,7 +60,8 @@ export const NAVEGACAO: GrupoNavegacao[] = [
   {
     titulo: 'Financeiro',
     itens: [
-      { to: '/contas-receber', label: 'Contas a receber', curto: 'Receber', icon: Wallet },
+      { to: '/contas-receber', label: 'Contas a receber', curto: 'Receber', icon: Wallet, financeiro: true },
+      { to: '/caixa', label: 'Caixa', curto: 'Caixa', icon: Banknote, financeiro: true },
       { to: '/contas-pagar', label: 'Contas a pagar', curto: 'Pagar', icon: Receipt, emBreve: true },
     ],
   },

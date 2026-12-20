@@ -54,6 +54,8 @@ Regras no banco:
 - `baixar_estoque_os` reutiliza os movimentos da OS. A baixa manual antecipa a saída das peças aprovadas com controle de estoque. Repetir a operação ou entregar o veículo mantém a saída já registrada. Cancelar a OS devolve as peças.
 - `contas_receber` registra um lançamento em aberto por OS, com cliente, valor e vencimento. A oficina e o papel de administrador ou financeiro limitam a leitura. As funções `lancar_conta_os` e `estornar_conta_os` conferem as mesmas permissões antes de gravar.
 - O estorno preserva a conta no histórico. Antes de cancelar a OS ou alterar o cliente ou o valor total, estorne a cobrança em aberto.
+- `recebiveis_stone` guarda parcelas pendentes importadas pelo operador com referência única por oficina, data de captura, vencimento, valor bruto e líquido. A interface usa o líquido do extrato. A leitura é restrita a administrador e financeiro da oficina ativa.
+- `caixa_movimentos` guarda o saldo inicial único por oficina e os movimentos de entrada e saída. O banco atribui a oficina, a data local e o usuário do lançamento. Administrador e financeiro podem registrar novos movimentos na oficina ativa, preservando o histórico.
 
 ## Papéis e RLS
 
